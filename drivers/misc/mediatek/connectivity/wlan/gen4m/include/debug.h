@@ -260,6 +260,7 @@ enum DRV_STATUS_T {
                      ((uint8_t *)a)[2] + ((uint8_t *)a)[3] + ((uint8_t *)a)[4], \
                      ((uint8_t *)a)[5]
 #endif
+#define PMKSTR "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%03x%02x%02x"
 
 #if CFG_SHOW_IP
 /* Debug print format string for the IPv4 Address */
