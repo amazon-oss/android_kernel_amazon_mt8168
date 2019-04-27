@@ -251,6 +251,8 @@ struct CONNECTION_SETTINGS {
 
 	/* Support AP Selection */
 	struct LINK_MGMT rBlackList;
+	uint8_t *pucAssocIEs;
+	size_t assocIeLen;
 };
 
 struct BSS_INFO {

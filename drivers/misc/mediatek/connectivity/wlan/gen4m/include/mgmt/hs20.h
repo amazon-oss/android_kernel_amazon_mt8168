@@ -158,15 +158,6 @@ struct HS20_INFO {
  ******************************************************************************
  */
 
-void hs20GenerateInterworkingIE(IN struct ADAPTER *prAdapter,
-		OUT struct MSDU_INFO *prMsduInfo);
-
-void hs20GenerateRoamingConsortiumIE(IN struct ADAPTER *prAdapter,
-		OUT struct MSDU_INFO *prMsduInfo);
-
-void hs20GenerateHS20IE(IN struct ADAPTER *prAdapter,
-		OUT struct MSDU_INFO *prMsduInfo);
-
 void hs20FillExtCapIE(struct ADAPTER *prAdapter,
 		struct BSS_INFO *prBssInfo, struct MSDU_INFO *prMsduInfo);
 
