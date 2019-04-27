@@ -647,12 +647,6 @@ struct GLUE_INFO {
 	uint32_t u4ExtCfgLength;	/* 0 means data is NOT valid */
 #endif
 
-#if 1				/* CFG_SUPPORT_WAPI */
-	/* Should be large than the PARAM_WAPI_ASSOC_INFO_T */
-	uint8_t aucWapiAssocInfoIEs[42];
-	uint16_t u2WapiAssocInfoIESz;
-#endif
-
 #if CFG_ENABLE_BT_OVER_WIFI
 	struct GL_BOW_INFO rBowInfo;
 #endif
@@ -668,8 +662,6 @@ struct GLUE_INFO {
 	u_int8_t fgWpsActive;
 	uint8_t aucWSCIE[GLUE_INFO_WSCIE_LENGTH];	/*for probe req */
 	uint16_t u2WSCIELen;
-	uint8_t aucWSCAssocInfoIE[200];	/*for Assoc req */
-	uint16_t u2WSCAssocInfoIELen;
 
 	/* NVRAM availability */
 	u_int8_t fgNvramAvailable;

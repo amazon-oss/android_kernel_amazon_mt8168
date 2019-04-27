@@ -1563,21 +1563,12 @@ wlanoidSetInfrastructureMode(IN struct ADAPTER *prAdapter,
 	prAdapter->rWifiVar.rConnSettings.eOPMode = eOpMode;
 
 	prAdapter->rWifiVar.rConnSettings.fgWapiMode = FALSE;
-#if CFG_SUPPORT_WAPI
-	prAdapter->prGlueInfo->u2WapiAssocInfoIESz = 0;
-	kalMemZero(&prAdapter->prGlueInfo->aucWapiAssocInfoIEs, 42);
-#endif
 
 #if CFG_SUPPORT_802_11W
 	prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection =
 		FALSE;
 	prAdapter->rWifiVar.rAisSpecificBssInfo.fgBipKeyInstalled =
 		FALSE;
-#endif
-
-#if CFG_SUPPORT_WPS2
-	kalMemZero(&prAdapter->prGlueInfo->aucWSCAssocInfoIE, 200);
-	prAdapter->prGlueInfo->u2WSCAssocInfoIELen = 0;
 #endif
 
 #if 0 /* STA record remove at AIS_ABORT nicUpdateBss and DISCONNECT */
@@ -1762,6 +1753,7 @@ wlanoidSetAuthMode(IN struct ADAPTER *prAdapter,
 	case AUTH_MODE_WPA2_PSK:
 	case AUTH_MODE_WPA2_FT:
 	case AUTH_MODE_WPA2_FT_PSK:
+	case AUTH_MODE_WPA3_SAE:
 		/* infrastructure mode only */
 		if (prAdapter->rWifiVar.rConnSettings.eOPMode != NET_TYPE_INFRA)
 			return WLAN_STATUS_NOT_ACCEPTED;
@@ -1813,6 +1805,10 @@ wlanoidSetAuthMode(IN struct ADAPTER *prAdapter,
 
 	case AUTH_MODE_WPA2_PSK:
 		DBGLOG(RSN, TRACE, "New auth mode: WPA2 PSK\n");
+		break;
+
+	case AUTH_MODE_WPA3_SAE:
+		DBGLOG(RSN, INFO, "New auth mode: SAE\n");
 		break;
 
 	default:
@@ -10143,11 +10139,6 @@ wlanoidSetWapiAssocInfo(IN struct ADAPTER *prAdapter,
 	prAdapter->rWifiVar.rConnSettings.u4WapiSelectedGroupCipher
 		= u4GroupSuite;
 
-	kalMemCopy(prAdapter->prGlueInfo->aucWapiAssocInfoIEs,
-		   prWapiInfo, u2IeLength);
-	prAdapter->prGlueInfo->u2WapiAssocInfoIESz = u2IeLength;
-	DBGLOG(SEC, TRACE, "Assoc Info IE sz %u\n", u2IeLength);
-
 	prAdapter->rWifiVar.rConnSettings.fgWapiMode = TRUE;
 
 	return WLAN_STATUS_SUCCESS;
@@ -10414,53 +10405,6 @@ wlanoidSetWapiKey(IN struct ADAPTER *prAdapter,
 
 	return WLAN_STATUS_PENDING;
 }				/* wlanoidSetAddKey */
-#endif
-
-#if CFG_SUPPORT_WPS2
-/*----------------------------------------------------------------------------*/
-/*!
- * \brief This routine is called by WSC to set the assoc info, which is needed
- *        to add to Association request frame while join WPS AP.
- *
- * \param[in] prAdapter Pointer to the Adapter structure
- * \param[in] pvSetBuffer A pointer to the buffer that holds the data to be set
- * \param[in] u4SetBufferLen The length of the set buffer
- * \param[out] pu4SetInfoLen If the call is successful, returns the number of
- *   bytes read from the set buffer. If the call failed due to invalid length of
- *   the set buffer, returns the amount of storage needed.
- *
- * \retval WLAN_STATUS_SUCCESS
- * \retval WLAN_STATUS_INVALID_DATA If new setting value is wrong.
- * \retval WLAN_STATUS_INVALID_LENGTH
- *
- */
-/*----------------------------------------------------------------------------*/
-uint32_t
-wlanoidSetWSCAssocInfo(IN struct ADAPTER *prAdapter,
-		       IN void *pvSetBuffer, IN uint32_t u4SetBufferLen,
-		       OUT uint32_t *pu4SetInfoLen)
-{
-	ASSERT(prAdapter);
-	ASSERT(pvSetBuffer);
-	ASSERT(pu4SetInfoLen);
-
-	DEBUGFUNC("wlanoidSetWSCAssocInfo");
-	DBGLOG(REQ, LOUD, "\n"); /* fos_change oneline */
-
-	if (u4SetBufferLen == 0)
-		return WLAN_STATUS_INVALID_LENGTH;
-
-	*pu4SetInfoLen = u4SetBufferLen;
-
-	kalMemCopy(prAdapter->prGlueInfo->aucWSCAssocInfoIE,
-		   pvSetBuffer, u4SetBufferLen);
-	prAdapter->prGlueInfo->u2WSCAssocInfoIELen =
-		(uint16_t) u4SetBufferLen;
-	DBGLOG(SEC, TRACE, "Assoc Info IE sz %d\n", u4SetBufferLen);
-
-	return WLAN_STATUS_SUCCESS;
-
-}
 #endif
 
 #if CFG_ENABLE_WAKEUP_ON_LAN
@@ -12804,67 +12748,8 @@ wlanoidSetHS20Info(IN struct ADAPTER *prAdapter,
 
 	DBGLOG(SEC, TRACE, "HS20 IE sz %u\n", u4SetBufferLen);
 
-	kalMemCopy(prAdapter->prGlueInfo->aucHS20AssocInfoIE,
-		   pvSetBuffer, u4SetBufferLen);
-	prAdapter->prGlueInfo->u2HS20AssocInfoIELen = (uint16_t) u4SetBufferLen;
-	DBGLOG(SEC, TRACE, "HS20 Assoc Info IE sz %u\n", u4SetBufferLen);
-
 	return WLAN_STATUS_SUCCESS;
 
-}
-
-/*----------------------------------------------------------------------------*/
-/*!
- * \brief This routine is called by WSC to set the assoc info, which is needed
- *	  to add to Association request frame while join WPS AP.
- *
- * \param[in] prAdapter Pointer to the Adapter structure
- * \param[in] pvSetBuffer A pointer to the buffer that holds the data to be set
- * \param[in] u4SetBufferLen The length of the set buffer
- * \param[out] pu4SetInfoLen If the call is successful, returns the number of
- *   bytes read from the set buffer. If the call failed due to invalid length of
- *   the set buffer, returns the amount of storage needed.
- *
- * \retval WLAN_STATUS_SUCCESS
- * \retval WLAN_STATUS_INVALID_DATA If new setting value is wrong.
- * \retval WLAN_STATUS_INVALID_LENGTH
- *
- */
-/*----------------------------------------------------------------------------*/
-uint32_t
-wlanoidSetInterworkingInfo(IN struct ADAPTER *prAdapter,
-			   IN void *pvSetBuffer, IN uint32_t u4SetBufferLen,
-			   OUT uint32_t *pu4SetInfoLen)
-{
-	return WLAN_STATUS_SUCCESS;
-}
-
-/*----------------------------------------------------------------------------*/
-/*!
- * \brief This routine is called by WSC to set the Roaming Consortium IE info,
- *	  which is needed to add to Association request frame while join WPS AP.
- *
- * \param[in] prAdapter Pointer to the Adapter structure
- * \param[in] pvSetBuffer A pointer to the buffer that holds the data to be set
- * \param[in] u4SetBufferLen The length of the set buffer
- * \param[out] pu4SetInfoLen If the call is successful, returns the number of
- *   bytes read from the set buffer. If the call failed due to invalid length of
- *   the set buffer, returns the amount of storage needed.
- *
- * \retval WLAN_STATUS_SUCCESS
- * \retval WLAN_STATUS_INVALID_DATA If new setting value is wrong.
- * \retval WLAN_STATUS_INVALID_LENGTH
- *
- */
-/*----------------------------------------------------------------------------*/
-uint32_t
-wlanoidSetRoamingConsortiumIEInfo(IN struct ADAPTER *
-				  prAdapter,
-				  IN void *pvSetBuffer,
-				  IN uint32_t u4SetBufferLen,
-				  OUT uint32_t *pu4SetInfoLen)
-{
-	return WLAN_STATUS_SUCCESS;
 }
 
 /*----------------------------------------------------------------------------*/
@@ -16459,3 +16344,48 @@ wlanoidQueryRssiStatistics(IN struct ADAPTER *prAdapter,
 } /* end of wlanoidQueryRssi() */
 #endif
 
+
+uint32_t
+wlanoidExternalAuthDone(IN struct ADAPTER *prAdapter,
+			IN void *pvSetBuffer,
+			IN uint32_t u4SetBufferLen,
+			OUT uint32_t *pu4SetInfoLen)
+{
+	struct STA_RECORD *prStaRec;
+	uint8_t ucBssIndex = 0;
+	struct PARAM_EXTERNAL_AUTH *params;
+	struct MSG_SAA_EXTERNAL_AUTH_DONE *prExternalAuthMsg = NULL;
+
+	params = (struct PARAM_EXTERNAL_AUTH *) pvSetBuffer;
+	ucBssIndex = prAdapter->prAisBssInfo->ucBssIndex;
+	if (!IS_BSS_INDEX_VALID(ucBssIndex)) {
+		DBGLOG(REQ, ERROR,
+		       "SAE-confirm failed with invalid BssIdx in ndev\n");
+		return WLAN_STATUS_INVALID_DATA;
+	}
+
+	prExternalAuthMsg = (struct MSG_SAA_EXTERNAL_AUTH_DONE *)cnmMemAlloc(
+			    prAdapter, RAM_TYPE_MSG,
+			    sizeof(struct MSG_SAA_EXTERNAL_AUTH_DONE));
+	if (!prExternalAuthMsg) {
+		DBGLOG(OID, WARN,
+		       "SAE-confirm failed to allocate Msg\n");
+		return WLAN_STATUS_RESOURCES;
+	}
+
+	prStaRec = cnmGetStaRecByAddress(prAdapter, ucBssIndex, params->bssid);
+	if (!prStaRec) {
+		DBGLOG(REQ, WARN, "SAE-confirm failed with bssid:" MACSTR "\n",
+		       MAC2STR(params->bssid));
+		return WLAN_STATUS_INVALID_DATA;
+	}
+
+	prExternalAuthMsg->rMsgHdr.eMsgId = MID_OID_SAA_FSM_EXTERNAL_AUTH;
+	prExternalAuthMsg->prStaRec = prStaRec;
+	prExternalAuthMsg->status = params->status;
+
+	mboxSendMsg(prAdapter, MBOX_ID_0, (struct MSG_HDR *)prExternalAuthMsg,
+		    MSG_SEND_METHOD_BUF);
+
+	return WLAN_STATUS_SUCCESS;
+}
