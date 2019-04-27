@@ -250,9 +250,9 @@ void bssDetermineStaRecPhyTypeSet(IN struct ADAPTER *prAdapter,
 			 ENUM_ENCRYPTION3_KEY_ABSENT)
 		     || (prAdapter->rWifiVar.rConnSettings.eEncStatus ==
 			 ENUM_ENCRYPTION_DISABLED)
-		     || (prAdapter->prGlueInfo->u2WSCAssocInfoIELen)
+		     || (prAdapter->prGlueInfo->fgWpsActive)
 #if CFG_SUPPORT_WAPI
-		     || (prAdapter->prGlueInfo->u2WapiAssocInfoIESz)
+		     || (prAdapter->rWifiVar.rConnSettings.fgWapiMode)
 #endif
 )) {
 			DBGLOG(BSS, INFO,
@@ -406,9 +406,9 @@ struct STA_RECORD *bssCreateStaRecFromBssDesc(IN struct ADAPTER *prAdapter,
 			 ENUM_ENCRYPTION3_KEY_ABSENT)
 		     || (prAdapter->rWifiVar.rConnSettings.eEncStatus ==
 			 ENUM_ENCRYPTION_DISABLED)
-		     || (prAdapter->prGlueInfo->u2WSCAssocInfoIELen)
+		     || (prAdapter->prGlueInfo->fgWpsActive)
 #if CFG_SUPPORT_WAPI
-		     || (prAdapter->prGlueInfo->u2WapiAssocInfoIESz)
+		     || (prAdapter->rWifiVar.rConnSettings.fgWapiMode)
 #endif
 )) {
 			DBGLOG(BSS, INFO,

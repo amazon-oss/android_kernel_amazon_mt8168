@@ -765,6 +765,12 @@ u_int8_t rsnIsSuitableBSS(IN struct ADAPTER *prAdapter,
 		}
 	}
 
+	if (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
+	    AUTH_MODE_WPA3_SAE) {
+		DBGLOG(RSN, WARN, "Don't check AuthKeyMgtSuite with SAE\n");
+		return TRUE;
+	}
+
 	for (i = 0; i < prBssRsnInfo->u4AuthKeyMgtSuiteCount; i++) {
 		if ((prAdapter->rWifiVar.rConnSettings.
 			rRsnInfo.au4AuthKeyMgtSuite[0]
@@ -922,7 +928,9 @@ u_int8_t rsnPerformPolicySelection(
 		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
 		   AUTH_MODE_WPA2_FT_PSK ||
 		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA2_FT) {
+		   AUTH_MODE_WPA2_FT ||
+		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
+		   AUTH_MODE_WPA3_SAE) {
 
 		if (prBss->fgIERSN) {
 			prBssRsnInfo = &prBss->rRSNInfo;
@@ -947,10 +955,16 @@ u_int8_t rsnPerformPolicySelection(
 #endif
 	} else if (prAdapter->rWifiVar.rConnSettings.eEncStatus !=
 		   ENUM_ENCRYPTION1_ENABLED) {
+		if (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
+		    AUTH_MODE_OPEN &&
+		    prAdapter->rMib.dot11RSNAConfigAuthenticationSuitesTable
+		    [12].dot11RSNAConfigAuthenticationSuite) {
+			DBGLOG(RSN, INFO, "OWE\n");
+			return TRUE;
+		}
 		/* If the driver is configured to use WEP only,
 		 * ignore this BSS.
 		 */
-		DBGLOG(RSN, INFO, "-- Not WEP-only legacy BSS\n");
 		return FALSE;
 	} else if (prAdapter->rWifiVar.rConnSettings.eEncStatus ==
 		   ENUM_ENCRYPTION1_ENABLED) {
@@ -2198,53 +2212,6 @@ void rsnGeneratePmkidIndication(IN struct ADAPTER *prAdapter,
 				     sizeof(struct PARAM_INDICATION_EVENT));
 } /* rsnGeneratePmkidIndication */
 
-#if CFG_SUPPORT_WPS2
-/*----------------------------------------------------------------------------*/
-/*!
- *
- * \brief This routine is called to generate WSC IE for
- *        associate request frame.
- *
- * \param[in]  prCurrentBss     The Selected BSS description
- *
- * \retval The append WSC IE length
- *
- * \note
- *      Called by: AIS module, Associate request
- */
-/*----------------------------------------------------------------------------*/
-void rsnGenerateWSCIE(IN struct ADAPTER *prAdapter,
-		      IN struct MSDU_INFO *prMsduInfo)
-{
-	uint8_t *pucBuffer;
-
-	ASSERT(prAdapter);
-	ASSERT(prMsduInfo);
-
-	if (prAdapter->prAisBssInfo == NULL) {
-		DBGLOG(RSN, ERROR, "prAisBssInfo is NULL, return!\n");
-		return;
-	}
-
-	if (prMsduInfo->ucBssIndex != prAdapter->prAisBssInfo->ucBssIndex)
-		return;
-
-	pucBuffer = (uint8_t *) ((unsigned long)
-				 prMsduInfo->prPacket + (unsigned long)
-				 prMsduInfo->u2FrameLength);
-
-	/* ASSOC INFO IE ID: 221 :0xDD */
-	if (prAdapter->prGlueInfo->u2WSCAssocInfoIELen) {
-		kalMemCopy(pucBuffer,
-			   &prAdapter->prGlueInfo->aucWSCAssocInfoIE,
-			   prAdapter->prGlueInfo->u2WSCAssocInfoIELen);
-		prMsduInfo->u2FrameLength +=
-		    prAdapter->prGlueInfo->u2WSCAssocInfoIELen;
-	}
-
-}
-#endif
-
 #if CFG_SUPPORT_802_11W
 
 /*----------------------------------------------------------------------------*/
@@ -2807,6 +2774,7 @@ u_int8_t rsnCheckSecurityModeChanged(
 	case AUTH_MODE_WPA2_PSK:
 	case AUTH_MODE_WPA2_FT:
 	case AUTH_MODE_WPA2_FT_PSK:
+	case AUTH_MODE_WPA3_SAE:
 		if (prBssDesc->fgIERSN)
 			return rsnCheckWpaRsnInfo(prBssInfo,
 						  &prBssDesc->rRSNInfo);

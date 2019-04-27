@@ -1683,4 +1683,8 @@ u_int8_t glIsWakeupLogEnabled(void);
 u_int8_t kalTRxStatsPaused(void);
 #endif
 
+
+int kalExternalAuthRequest(IN struct ADAPTER *prAdapter,
+			   IN uint8_t uBssIndex);
+
 #endif /* _GL_KAL_H */

@@ -1649,9 +1649,9 @@ cnmPeerUpdate(struct ADAPTER *prAdapter, void *pvSetBuffer,
 				.eEncStatus == ENUM_ENCRYPTION3_KEY_ABSENT)
 				|| (prAdapter->rWifiVar.rConnSettings
 				.eEncStatus == ENUM_ENCRYPTION_DISABLED)
-				|| (prAdapter->prGlueInfo->u2WSCAssocInfoIELen)
+				|| (prAdapter->prGlueInfo->fgWpsActive)
 #if CFG_SUPPORT_WAPI
-				|| (prAdapter->prGlueInfo->u2WapiAssocInfoIESz)
+				|| (prAdapter->rWifiVar.rConnSettings.fgWapiMode)
 #endif
 			    )) {
 
