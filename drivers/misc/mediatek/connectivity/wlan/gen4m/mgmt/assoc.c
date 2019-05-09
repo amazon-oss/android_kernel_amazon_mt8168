@@ -451,7 +451,7 @@ static __KAL_INLINE__ void assocBuildReAssocReqFrameCommonIEs(
 		}
 	}
 
-	if (prConnSettings->assocIeLen > 0) {
+	if (IS_STA_IN_AIS(prStaRec) && prConnSettings->assocIeLen > 0) {
 		kalMemCopy(pucBuffer, prConnSettings->pucAssocIEs,
 			   prConnSettings->assocIeLen);
 		prMsduInfo->u2FrameLength += prConnSettings->assocIeLen;
@@ -629,7 +629,6 @@ uint32_t assocSendReAssocReqFrame(IN struct ADAPTER *prAdapter,
 
 	ASSERT(prStaRec);
 
-	prConnSettings = &prAdapter->rWifiVar.rConnSettings;
 	/* 4 <1> Allocate a PKT_INFO_T for Authentication Frame */
 	fgIsReAssoc = prStaRec->fgIsReAssoc;
 
@@ -707,7 +706,10 @@ uint32_t assocSendReAssocReqFrame(IN struct ADAPTER *prAdapter,
 
 	u2EstimatedFrameLen += u2EstimatedExtraIELen;
 
-	u2EstimatedFrameLen += prConnSettings->assocIeLen;
+	if (IS_STA_IN_AIS(prStaRec)) {
+		prConnSettings = &prAdapter->rWifiVar.rConnSettings;
+		u2EstimatedFrameLen += prConnSettings->assocIeLen;
+	}
 
 	/* Allocate a MSDU_INFO_T */
 	prMsduInfo = cnmMgtPktAlloc(prAdapter, u2EstimatedFrameLen);
