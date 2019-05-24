@@ -10,6 +10,7 @@
 #include <linux/syscalls.h>
 #include <linux/export.h>
 #include <linux/fs.h>
+#include <linux/kernel.h>
 #include <linux/mm.h>
 #include <linux/mmzone.h>
 #include <linux/time.h>
@@ -830,18 +831,10 @@ void fd_install(unsigned int fd, struct file *file)
 
 EXPORT_SYMBOL(fd_install);
 
-/*
- * The same warnings as for __alloc_fd()/__fd_install() apply here...
- */
-int __close_fd(struct files_struct *files, unsigned fd)
+static struct file *pick_file(struct files_struct *files, unsigned fd)
 {
-	struct file *file;
+	struct file *file = NULL;
 	struct fdtable *fdt;
-#ifdef CONFIG_MTK_FD_BAD_DEBUG
-	struct task_struct *process = current->group_leader;
-	int tid = current->pid;
-#endif
-
 
 	spin_lock(&files->file_lock);
 	fdt = files_fdtable(files);
@@ -854,7 +847,27 @@ int __close_fd(struct files_struct *files, unsigned fd)
 	rcu_assign_pointer(fdt->fd[fd], NULL);
 	__clear_close_on_exec(fd, fdt);
 	__put_unused_fd(files, fd);
+
+out_unlock:
 	spin_unlock(&files->file_lock);
+	return file;
+}
+
+/*
+ * The same warnings as for __alloc_fd()/__fd_install() apply here...
+ */
+int __close_fd(struct files_struct *files, unsigned fd)
+{
+	struct file *file;
+#ifdef CONFIG_MTK_FD_BAD_DEBUG
+	struct task_struct *process = current->group_leader;
+	int tid = current->pid;
+#endif
+
+	file = pick_file(files, fd);
+	if (!file)
+		return -EBADF;
+
 #ifdef CONFIG_MTK_FD_BAD_DEBUG
 	if (strstr(process->comm, BAD_FD_PROCESS)) {
 		pr_info("[FD_DEBUG] free fd = %d, tid: %d, pid: %d, %s",
@@ -863,10 +876,44 @@ int __close_fd(struct files_struct *files, unsigned fd)
 	}
 #endif
 	return filp_close(file, files);
+}
 
-out_unlock:
-	spin_unlock(&files->file_lock);
-	return -EBADF;
+/**
+ * __close_range() - Close all file descriptors in a given range.
+ *
+ * @fd:     starting file descriptor to close
+ * @max_fd: last file descriptor to close
+ *
+ * This closes a range of file descriptors. All file descriptors
+ * from @fd up to and including @max_fd are closed.
+ */
+int __close_range(struct files_struct *files, unsigned fd, unsigned max_fd)
+{
+	unsigned int cur_max;
+
+	if (fd > max_fd)
+		return -EINVAL;
+
+	rcu_read_lock();
+	cur_max = files_fdtable(files)->max_fds;
+	rcu_read_unlock();
+
+	/* cap to last valid index into fdtable */
+	cur_max--;
+
+	max_fd = min(max_fd, cur_max);
+	while (fd <= max_fd) {
+		struct file *file;
+
+		file = pick_file(files, fd++);
+		if (!file)
+			continue;
+
+		filp_close(file, files);
+		cond_resched();
+	}
+
+	return 0;
 }
 
 void do_close_on_exec(struct files_struct *files)
