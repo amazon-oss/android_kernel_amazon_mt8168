@@ -125,8 +125,6 @@ static uint8_t *apucDebugAisState[AIS_STATE_NUM] = {
  */
 static void aisFsmRunEventScanDoneTimeOut(IN struct ADAPTER *prAdapter,
 					  unsigned long ulParam);
-static void aisFsmSetOkcTimeout(IN struct ADAPTER *prAdapter,
-				unsigned long ulParam);
 /* Support AP Selection*/
 static void aisRemoveDisappearedBlacklist(struct ADAPTER *prAdapter);
 
@@ -363,11 +361,6 @@ void aisFsmInit(IN struct ADAPTER *prAdapter)
 			  (unsigned long)NULL);
 
 	cnmTimerInitTimer(prAdapter,
-			  &prAisFsmInfo->rWaitOkcPMKTimer,
-			  (PFN_MGMT_TIMEOUT_FUNC) aisFsmSetOkcTimeout,
-			  (unsigned long)NULL);
-
-	cnmTimerInitTimer(prAdapter,
 			  &prAisFsmInfo->rSecModeChangeTimer,
 			  (PFN_MGMT_TIMEOUT_FUNC)
 			  aisFsmRunEventSecModeChangeTimeout,
@@ -496,7 +489,6 @@ void aisFsmUninit(IN struct ADAPTER *prAdapter)
 	cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rJoinTimeoutTimer);
 	cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rScanDoneTimer);
 	cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rChannelTimeoutTimer);
-	cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rWaitOkcPMKTimer);
 	cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rSecModeChangeTimer);
 
 	/* 4 <2> flush pending request */
@@ -1196,8 +1188,6 @@ void aisFsmSteps(IN struct ADAPTER *prAdapter, enum ENUM_AIS_STATE eNextState)
 			prAisReq = aisFsmGetNextRequest(prAdapter);
 			cnmTimerStopTimer(prAdapter,
 					  &prAisFsmInfo->rScanDoneTimer);
-			cnmTimerStopTimer(prAdapter,
-					  &prAisFsmInfo->rWaitOkcPMKTimer);
 			if (prAisFsmInfo->ePreviousState ==
 					AIS_STATE_OFF_CHNL_TX)
 				aisFunClearAllTxReq(prAdapter,
@@ -2750,9 +2740,6 @@ void aisFsmStateAbort(IN struct ADAPTER *prAdapter,
 
 		/* in case roaming is triggered */
 		fgIsCheckConnected = TRUE;
-
-		/* stop okc timeout timer */
-		cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rWaitOkcPMKTimer);
 		break;
 
 	case AIS_STATE_JOIN:
@@ -6040,19 +6027,6 @@ aisFsmRunEventMgmtFrameTxDone(IN struct ADAPTER *prAdapter,
 	return WLAN_STATUS_SUCCESS;
 
 }				/* aisFsmRunEventMgmtFrameTxDone */
-
-static void aisFsmSetOkcTimeout(IN struct ADAPTER *prAdapter,
-				unsigned long ulParam)
-{
-	struct AIS_FSM_INFO *prAisFsmInfo = &prAdapter->rWifiVar.rAisFsmInfo;
-
-	DBGLOG(AIS, WARN,
-	       "Wait OKC PMKID timeout, current state[%d],fgIsChannelGranted=%d\n",
-	       prAisFsmInfo->eCurrentState, prAisFsmInfo->fgIsChannelGranted);
-	if (prAisFsmInfo->eCurrentState == AIS_STATE_REQ_CHANNEL_JOIN
-	    && prAisFsmInfo->fgIsChannelGranted)
-		aisFsmSteps(prAdapter, AIS_STATE_JOIN);
-}
 
 uint32_t
 aisFuncTxMgmtFrame(IN struct ADAPTER *prAdapter,
