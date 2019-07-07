@@ -830,6 +830,24 @@ u_int8_t rsnSearchAKMSuite(IN struct ADAPTER *prAdapter,
 
 /*----------------------------------------------------------------------------*/
 /*!
+ * \brief refer to wpa_supplicant wpa_key_mgmt_wpa
+ */
+
+uint8_t rsnKeyMgmtWpa(IN struct ADAPTER *prAdapter,
+	IN enum ENUM_PARAM_AUTH_MODE eAuthMode)
+{
+	uint32_t i;
+
+	return eAuthMode == AUTH_MODE_WPA2 ||
+	       eAuthMode == AUTH_MODE_WPA2_PSK ||
+	       eAuthMode == AUTH_MODE_WPA2_FT_PSK ||
+	       eAuthMode == AUTH_MODE_WPA2_FT ||
+	       eAuthMode == AUTH_MODE_WPA3_SAE ||
+	       rsnSearchAKMSuite(prAdapter, RSN_CIPHER_SUITE_OWE, &i);
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
  * \brief This routine is called to perform RSNA or TSN policy
  *        selection for a given BSS.
  *
@@ -921,16 +939,8 @@ u_int8_t rsnPerformPolicySelection(
 			       "WPA Information Element does not exist.\n");
 			return FALSE;
 		}
-	} else if (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA2 ||
-		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA2_PSK ||
-		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA2_FT_PSK ||
-		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA2_FT ||
-		   prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		   AUTH_MODE_WPA3_SAE) {
+	} else if (rsnKeyMgmtWpa(prAdapter,
+		   prAdapter->rWifiVar.rConnSettings.eAuthMode)) {
 
 		if (prBss->fgIERSN) {
 			prBssRsnInfo = &prBss->rRSNInfo;
@@ -955,13 +965,6 @@ u_int8_t rsnPerformPolicySelection(
 #endif
 	} else if (prAdapter->rWifiVar.rConnSettings.eEncStatus !=
 		   ENUM_ENCRYPTION1_ENABLED) {
-		if (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		    AUTH_MODE_OPEN &&
-		    prAdapter->rMib.dot11RSNAConfigAuthenticationSuitesTable
-		    [12].dot11RSNAConfigAuthenticationSuite) {
-			DBGLOG(RSN, INFO, "OWE\n");
-			return TRUE;
-		}
 		/* If the driver is configured to use WEP only,
 		 * ignore this BSS.
 		 */
@@ -1611,14 +1614,8 @@ void rsnGenerateRSNIE(IN struct ADAPTER *prAdapter,
 		   (GET_BSS_INFO_BY_INDEX(prAdapter,
 					  ucBssIndex)->eNetworkType ==
 		    NETWORK_TYPE_AIS /* prCurrentBss->fgIERSN */  &&
-		    ((prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-		      AUTH_MODE_WPA2)
-		     || (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-			 AUTH_MODE_WPA2_PSK)
-		     || (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-			 AUTH_MODE_WPA2_FT_PSK)
-		     || (prAdapter->rWifiVar.rConnSettings.eAuthMode ==
-			 AUTH_MODE_WPA2_FT)))) {
+		    rsnKeyMgmtWpa(prAdapter,
+			prAdapter->rWifiVar.rConnSettings.eAuthMode))) {
 		/* Construct a RSN IE for association request frame. */
 		RSN_IE(pucBuffer)->ucElemId = ELEM_ID_RSN;
 		RSN_IE(pucBuffer)->ucLength = ELEM_ID_RSN_LEN_FIXED;

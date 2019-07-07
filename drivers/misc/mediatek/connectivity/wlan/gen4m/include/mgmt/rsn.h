@@ -203,6 +203,9 @@ u_int8_t rsnIsSuitableBSS(IN struct ADAPTER *prAdapter,
 u_int8_t rsnSearchAKMSuite(IN struct ADAPTER *prAdapter,
 			   IN uint32_t u4AkmSuite, OUT uint32_t *pu4Index);
 
+uint8_t rsnKeyMgmtWpa(IN struct ADAPTER *prAdapter,
+	IN enum ENUM_PARAM_AUTH_MODE eAuthMode);
+
 u_int8_t rsnPerformPolicySelection(IN struct ADAPTER
 				   *prAdapter,
 				   IN struct BSS_DESC *prBss);
