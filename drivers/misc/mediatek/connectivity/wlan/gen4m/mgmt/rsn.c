@@ -843,7 +843,8 @@ uint8_t rsnKeyMgmtWpa(IN struct ADAPTER *prAdapter,
 	       eAuthMode == AUTH_MODE_WPA2_FT_PSK ||
 	       eAuthMode == AUTH_MODE_WPA2_FT ||
 	       eAuthMode == AUTH_MODE_WPA3_SAE ||
-	       rsnSearchAKMSuite(prAdapter, RSN_CIPHER_SUITE_OWE, &i);
+	       rsnSearchAKMSuite(prAdapter, RSN_CIPHER_SUITE_OWE, &i) ||
+	       rsnSearchAKMSuite(prAdapter, RSN_CIPHER_SUITE_SAE, &i);
 }
 
 /*----------------------------------------------------------------------------*/
