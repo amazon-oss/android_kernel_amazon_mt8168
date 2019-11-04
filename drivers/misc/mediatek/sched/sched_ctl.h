@@ -26,8 +26,8 @@ enum {
 #define SCHED_PREFER_END    3
 
 extern void set_user_space_global_cpuset
-		(struct cpumask *global_cpus, int cgroup_id);
-extern void unset_user_space_global_cpuset(int cgroup_id);
+		(struct cpumask *global_cpus, int cgrp_id);
+extern void unset_user_space_global_cpuset(int cgrp_id);
 extern int sched_scheduler_switch(enum SCHED_LB_TYPE new_sched);
 #endif
 #ifdef CONFIG_SCHED_TUNE
