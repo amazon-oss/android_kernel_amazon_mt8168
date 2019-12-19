@@ -671,8 +671,16 @@ void aisFsmStateInit_JOIN(IN struct ADAPTER *prAdapter,
 			    (uint8_t) AUTH_TYPE_FAST_BSS_TRANSITION;
 			break;
 		case AUTH_MODE_WPA3_SAE:
-			prAisFsmInfo->ucAvailableAuthTypes =
-			    (uint8_t) AUTH_TYPE_SAE;
+			if (rsnSearchPmkidEntry(prAdapter,
+						prBssDesc->aucBSSID)) {
+				prAisFsmInfo->ucAvailableAuthTypes =
+					(uint8_t) AUTH_TYPE_OPEN_SYSTEM;
+				DBGLOG(AIS, INFO,
+					"SAE: change AUTH to OPEN when roaming with PMK\n");
+			} else {
+				prAisFsmInfo->ucAvailableAuthTypes =
+					(uint8_t) AUTH_TYPE_SAE;
+			}
 			break;
 		default:
 			prAisFsmInfo->ucAvailableAuthTypes =
