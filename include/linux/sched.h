@@ -1978,12 +1978,4 @@ extern long sched_getaffinity(pid_t pid, struct cpumask *mask);
 
 #include <linux/sched/sched.h>
 
-void __exit_umh(struct task_struct *tsk);
-
-static inline void exit_umh(struct task_struct *tsk)
-{
-	if (unlikely(tsk->flags & PF_UMH))
-		__exit_umh(tsk);
-}
-
 #endif
