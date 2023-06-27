@@ -26,6 +26,7 @@
 #include <linux/init.h>
 #include <linux/kmsg_dump.h>
 #include <linux/console.h>
+#include <linux/mm.h>
 #include <linux/module.h>
 #include <linux/pstore.h>
 #ifdef CONFIG_PSTORE_ZLIB_COMPRESS
@@ -250,14 +251,14 @@ static void allocate_zlib(void)
 	}
 
 	big_oops_buf_sz = (psinfo->bufsize * 100) / cmpr;
-	big_oops_buf = kmalloc(big_oops_buf_sz, GFP_KERNEL);
+	big_oops_buf = kvzalloc(big_oops_buf_sz, GFP_KERNEL);
 	if (big_oops_buf) {
 		size = max(zlib_deflate_workspacesize(WINDOW_BITS, MEM_LEVEL),
 			zlib_inflate_workspacesize());
 		stream.workspace = kmalloc(size, GFP_KERNEL);
 		if (!stream.workspace) {
 			pr_err("No memory for compression workspace; skipping compression\n");
-			kfree(big_oops_buf);
+			kvfree(big_oops_buf);
 			big_oops_buf = NULL;
 		}
 	} else {
@@ -271,7 +272,7 @@ static void free_zlib(void)
 {
 	kfree(stream.workspace);
 	stream.workspace = NULL;
-	kfree(big_oops_buf);
+	kvfree(big_oops_buf);
 	big_oops_buf = NULL;
 	big_oops_buf_sz = 0;
 }
@@ -315,12 +316,12 @@ static int decompress_lzo(void *in, void *out, size_t inlen, size_t outlen)
 static void allocate_lzo(void)
 {
 	big_oops_buf_sz = lzo1x_worst_compress(psinfo->bufsize);
-	big_oops_buf = kmalloc(big_oops_buf_sz, GFP_KERNEL);
+	big_oops_buf = kvzalloc(big_oops_buf_sz, GFP_KERNEL);
 	if (big_oops_buf) {
 		workspace = kmalloc(LZO1X_MEM_COMPRESS, GFP_KERNEL);
 		if (!workspace) {
 			pr_err("No memory for compression workspace; skipping compression\n");
-			kfree(big_oops_buf);
+			kvfree(big_oops_buf);
 			big_oops_buf = NULL;
 		}
 	} else {
@@ -332,7 +333,7 @@ static void allocate_lzo(void)
 static void free_lzo(void)
 {
 	kfree(workspace);
-	kfree(big_oops_buf);
+	kvfree(big_oops_buf);
 	big_oops_buf = NULL;
 	big_oops_buf_sz = 0;
 }
@@ -380,12 +381,12 @@ static int decompress_lz4(void *in, void *out, size_t inlen, size_t outlen)
 static void allocate_lz4(void)
 {
 	big_oops_buf_sz = LZ4_compressBound(psinfo->bufsize);
-	big_oops_buf = kmalloc(big_oops_buf_sz, GFP_KERNEL);
+	big_oops_buf = kvzalloc(big_oops_buf_sz, GFP_KERNEL);
 	if (big_oops_buf) {
 		workspace = kmalloc(LZ4_MEM_COMPRESS, GFP_KERNEL);
 		if (!workspace) {
 			pr_err("No memory for compression workspace; skipping compression\n");
-			kfree(big_oops_buf);
+			kvfree(big_oops_buf);
 			big_oops_buf = NULL;
 		}
 	} else {
@@ -397,7 +398,7 @@ static void allocate_lz4(void)
 static void free_lz4(void)
 {
 	kfree(workspace);
-	kfree(big_oops_buf);
+	kvfree(big_oops_buf);
 	big_oops_buf = NULL;
 	big_oops_buf_sz = 0;
 }
@@ -679,7 +680,7 @@ static int pstore_write_user_compat(struct pstore_record *record,
 
 	ret = record->psi->write(record);
 
-	kfree(record->buf);
+	kvfree(record->buf);
 out:
 	record->buf = NULL;
 
@@ -823,8 +824,8 @@ static void decompress_record(struct pstore_record *record)
 	}
 
 	/* Build new buffer for decompressed contents. */
-	decompressed = kmalloc(unzipped_len + record->ecc_notice_size,
-			       GFP_KERNEL);
+	decompressed = kvzalloc(unzipped_len + record->ecc_notice_size,
+				GFP_KERNEL);
 	if (!decompressed) {
 		pr_err("decompression ran out of memory\n");
 		return;
@@ -836,7 +837,7 @@ static void decompress_record(struct pstore_record *record)
 	       record->ecc_notice_size);
 
 	/* Swap out compresed contents with decompressed contents. */
-	kfree(record->buf);
+	kvfree(record->buf);
 	record->buf = decompressed;
 	record->size = unzipped_len;
 	record->compressed = false;
@@ -889,7 +890,7 @@ void pstore_get_backend_records(struct pstore_info *psi,
 		rc = pstore_mkfile(root, record);
 		if (rc) {
 			/* pstore_mkfile() did not take record, so free it. */
-			kfree(record->buf);
+			kvfree(record->buf);
 			kfree(record);
 			if (rc != -EEXIST || !quiet)
 				failed++;
