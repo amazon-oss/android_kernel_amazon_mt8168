@@ -39,11 +39,6 @@ extern void aee_wdt_zap_locks(void);
 #define KLOG_MODNAME		""
 #endif
 
-void set_detect_count(int count);
-int get_detect_count(void);
-void set_logtoomuch_enable(int value);
-int get_logtoomuch_enable(void);
-
 static inline int printk_get_level(const char *buffer)
 {
 	if (buffer[0] == KERN_SOH_ASCII && buffer[1]) {
