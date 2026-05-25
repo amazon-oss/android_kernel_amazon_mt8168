@@ -110,7 +110,6 @@ endif
 obj-y += log_store/
 obj-y += mmdvfs/
 obj-$(CONFIG_MTK_USB_TYPEC) += typec/
-obj-$(CONFIG_MTK_SELINUX_AEE_WARNING) += selinux_warning/
 obj-$(CONFIG_MEDIATEK_SOLUTION) += cmo/
 obj-$(CONFIG_MTK_FIQ_CACHE) += fiq_cache/
 obj-$(CONFIG_MTK_ECCCI_C2K) += c2k_usb/

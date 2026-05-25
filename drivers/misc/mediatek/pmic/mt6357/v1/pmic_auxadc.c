@@ -26,9 +26,6 @@
 #include "include/pmic.h"
 #include "include/pmic_auxadc.h"
 #include "include/mt635x-auxadc-internal.h"
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-#include <mt-plat/aee.h>
-#endif
 #include <mt-plat/upmu_common.h>
 #include <mt-plat/mtk_auxadc_intf.h>
 
@@ -389,9 +386,6 @@ static int mdrt_kthread(void *x)
 			}
 			if (polling_cnt >= 312) { /* 312 * 32ms ~= 10s*/
 				mdrt_reg_dump();
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-				aee_kernel_warning("PMIC AUXADC:MDRT", "MDRT");
-#endif
 				break;
 			}
 			polling_cnt++;
@@ -548,10 +542,6 @@ static int auxadc_bat_temp_cali(int bat_temp, int precision_factor)
 		/* dump debug log when BAT_TEMP being abnormal */
 		bat_temp = wk_bat_temp_dbg(bat_temp_prev, bat_temp);
 #if BAT_TEMP_AEE_DBG
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-		if (aee_count < 2)
-			aee_kernel_warning("PMIC AUXADC:BAT_TEMP", "BAT_TEMP");
-#endif
 		pr_notice("PMIC AUXADC BAT_TEMP aee_count=%d\n", aee_count);
 #endif
 		aee_count++;
