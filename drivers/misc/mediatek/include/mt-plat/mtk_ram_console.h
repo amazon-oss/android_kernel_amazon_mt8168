@@ -1016,23 +1016,4 @@ static inline void aee_sram_fiq_save_bin(unsigned char *buffer, size_t len)
 
 #endif /* CONFIG_MTK_RAM_CONSOLE */
 
-#ifdef CONFIG_MTK_AEE_IPANIC
-extern int ipanic_kmsg_write(unsigned int part, const char *buf, size_t size);
-extern int ipanic_kmsg_get_next(int *count, u64 *id, enum pstore_type_id *type,
-		struct timespec *time, char **buf, struct pstore_info *psi);
-#else
-static inline int ipanic_kmsg_write(unsigned int part, const char *buf,
-				size_t size)
-{
-	return 0;
-}
-
-static inline int ipanic_kmsg_get_next(int *count, u64 *id,
-			enum pstore_type_id *type, struct timespec *time,
-			char **buf, struct pstore_info *psi)
-{
-	return 0;
-}
-#endif /* CONFIG_MTK_AEE_IPANIC */
-
 #endif
