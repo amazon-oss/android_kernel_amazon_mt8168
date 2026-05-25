@@ -23,7 +23,6 @@
 #include <linux/sched/rt.h>
 #include <uapi/linux/sched/types.h>
 
-#include "mtk_mmc_block.h"
 #include "queue.h"
 #include "block.h"
 #include "core.h"
@@ -169,16 +168,12 @@ static int mmc_cmdq_thread(void *d)
 
 	current->flags |= PF_MEMALLOC;
 
-	mt_bio_queue_alloc(current, NULL);
-
 	while (1) {
 		int ret = 0;
 
 		mmc_cmdq_ready_wait(host, mq);
 		if (kthread_should_stop())
 			break;
-
-		mt_biolog_cqhci_check();
 
 		ret = mq->cmdq_issue_fn(mq, mq->cmdq_req_peeked);
 		mmc_cmdq_set_active(ctx, false);
@@ -190,8 +185,6 @@ static int mmc_cmdq_thread(void *d)
 		 * so we should not requeue the request here.
 		 */
 	} /* loop */
-
-	mt_bio_queue_free(current);
 
 	return 0;
 }
@@ -224,7 +217,6 @@ static int mmc_queue_thread(void *d)
 	current->flags |= PF_MEMALLOC;
 
 	down(&mq->thread_sem);
-	mt_bio_queue_alloc(current, q);
 
 	do {
 		struct request *req;
@@ -300,7 +292,6 @@ fetch_done:
 
 		}
 	} while (1);
-	mt_bio_queue_free(current);
 	up(&mq->thread_sem);
 
 	return 0;
