@@ -71,12 +71,6 @@
 
 /* #define ISP_DEBUG */
 
-#define LOG_CONSTRAINT_ADJ (1)
-#if (LOG_CONSTRAINT_ADJ == 1)
-/* for kernel log reduction */
-#include <linux/printk.h>
-#endif
-
 #define CAMSV_DBG
 #ifdef CAMSV_DBG
 #define CAM_TAG "CAM:"
@@ -234,10 +228,6 @@ static int g_bWaitLock;
  * static void __iomem *g_isp_inner_base_dase;
  * static void __iomem *g_imgsys_config_base_dase;
  */
-
-#if (LOG_CONSTRAINT_ADJ == 1)
-static unsigned int g_log_def_constraint;
-#endif
 
 #define ISP_ADDR (gISPSYS_Reg[ISP_BASE_ADDR])
 #define ISP_IMGSYS_BASE (gISPSYS_Reg[ISP_IMGSYS_CONFIG_BASE_ADDR])
@@ -13189,12 +13179,6 @@ static signed int ISP_open(struct inode *pInode, struct file *pFile)
 			current->tgid);
 	}
 
-/* kernel log */
-#if (LOG_CONSTRAINT_ADJ == 1)
-	g_log_def_constraint = get_detect_count();
-	set_detect_count(g_log_def_constraint + 100);
-#endif
-
 	/* do wait queue head init when re-enter in camera */
 	EDBufQueRemainNodeCnt = 0;
 	spin_lock((spinlock_t *)(&SpinLockRegScen));
@@ -13437,9 +13421,6 @@ static signed int ISP_release(struct inode *pInode, struct file *pFile)
 	log_dbg("ISP_MCLK1_EN Release");
 	ISP_BufWrite_Free();
 
-#if (LOG_CONSTRAINT_ADJ == 1)
-	set_detect_count(g_log_def_constraint);
-#endif
 /*      */
 EXIT:
 
