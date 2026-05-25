@@ -24,7 +24,6 @@
 //#include <log_store_kernel.h>
 
 #include "internal.h"
-#include "mtk_sched_mon.h"
 
 #define BOOT_STR_SIZE 256
 #define BUF_COUNT 12
@@ -190,9 +189,6 @@ static void bootup_finish(void)
 	initcall_debug = 0;
 #ifdef CONFIG_MTK_PRINTK_UART_CONSOLE
 /*	mt_disable_uart(); */
-#endif
-#ifdef CONFIG_MTK_SCHED_MON_DEFAULT_ENABLE
-	mt_sched_monitor_switch(1);
 #endif
 //	set_logtoomuch_enable(1);
 }

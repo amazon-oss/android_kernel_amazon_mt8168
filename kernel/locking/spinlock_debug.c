@@ -18,10 +18,6 @@
 #include <mt-plat/aee.h>
 #endif
 
-#ifdef CONFIG_MTK_SCHED_MONITOR
-#include "mtk_sched_mon.h"
-#endif
-
 #ifdef MTK_LOCK_DEBUG
 #include <linux/sched/clock.h>
 #include <linux/sched/debug.h>
@@ -329,9 +325,6 @@ static void __spin_lock_debug(raw_spinlock_t *lock)
  */
 void do_raw_spin_lock(raw_spinlock_t *lock)
 {
-#ifdef CONFIG_MTK_SCHED_MONITOR
-	mt_trace_lock_spinning_start(lock);
-#endif
 	debug_spin_lock_before(lock);
 #ifdef MTK_LOCK_DEBUG
 	if (unlikely(!arch_spin_trylock(&lock->raw_lock)))
@@ -341,9 +334,6 @@ void do_raw_spin_lock(raw_spinlock_t *lock)
 #endif
 	lock->lock_t = sched_clock();
 	debug_spin_lock_after(lock);
-#ifdef CONFIG_MTK_SCHED_MONITOR
-	mt_trace_lock_spinning_end(lock);
-#endif
 }
 
 int do_raw_spin_trylock(raw_spinlock_t *lock)

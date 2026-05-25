@@ -1374,9 +1374,6 @@ struct task_struct {
 	void				*security;
 #endif
 
-#ifdef CONFIG_PREEMPT_MONITOR
-	unsigned long preempt_dur;
-#endif
 #ifdef CONFIG_MTK_CACHE_CONTROL
 	u64 stall_ratio;
 	u64 badness;

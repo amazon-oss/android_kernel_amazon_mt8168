@@ -249,9 +249,6 @@ static void ftrace_events_enable(int enable)
 		trace_set_clr_event(NULL, "block_rq_requeue", 1);
 		trace_set_clr_event(NULL, "debug_allocate_large_pages", 1);
 		trace_set_clr_event(NULL, "dump_allocate_large_pages", 1);
-#ifdef CONFIG_MTK_SCHED_MONITOR
-		trace_set_clr_event(NULL, "sched_mon_msg", 1);
-#endif
 #ifdef CONFIG_LOCKDEP
 		trace_set_clr_event(NULL, "lock_monitor_msg", 1);
 #endif
