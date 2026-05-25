@@ -51,7 +51,6 @@
 #include "mmc_ops.h"
 #include "sd_ops.h"
 #include "sdio_ops.h"
-#include "mtk_mmc_block.h"
 #include "queue.h"
 
 /* If the device is not responding */
@@ -475,12 +474,10 @@ int mmc_run_queue_thread(void *data)
 	sched_setscheduler(current, SCHED_FIFO, &scheduler_params);
 
 	pr_notice("[CQ] start cmdq thread\n");
-	mt_bio_queue_alloc(current, NULL);
 
 	while (1) {
 
 		set_current_state(TASK_RUNNING);
-		mt_biolog_cmdq_check();
 
 		/* End request stage 1/2 */
 		if (atomic_read(&host->cq_rw)
@@ -521,7 +518,6 @@ int mmc_run_queue_thread(void *data)
 			if (done_mrq && !done_mrq->data->error
 			&& !done_mrq->cmd->error) {
 				task_id = (done_mrq->cmd->arg >> 16) & 0x1f;
-				mt_biolog_cmdq_dma_end(task_id);
 				mmc_check_write(host, done_mrq);
 				host->cur_rw_task = CQ_TASK_IDLE;
 				is_done = true;
@@ -551,7 +547,6 @@ int mmc_run_queue_thread(void *data)
 				task_id = ((dat_mrq->cmd->arg >> 16) & 0x1f);
 				host->cur_rw_task = task_id;
 				host->ops->request(host, dat_mrq);
-				mt_biolog_cmdq_dma_start(task_id);
 				atomic_dec(&host->cq_rdy_cnt);
 				dat_mrq = NULL;
 			}
@@ -560,13 +555,9 @@ int mmc_run_queue_thread(void *data)
 		/* End request stage 2/2 */
 		if (is_done) {
 			task_id = (done_mrq->cmd->arg >> 16) & 0x1f;
-			mt_biolog_cmdq_isdone_start(task_id,
-				host->areq_que[task_id]->mrq_que);
 			err = done_mrq->areq->err_check(host->card,
 				done_mrq->areq);
 			mmc_post_req(host, done_mrq, 0);
-			mt_biolog_cmdq_isdone_end(task_id);
-			mt_biolog_cmdq_check();
 			mmc_blk_end_queued_req(host, done_mrq->areq, task_id,
 				err);
 			done_mrq = NULL;
@@ -581,7 +572,6 @@ int mmc_run_queue_thread(void *data)
 
 			while (cmd_mrq) {
 				task_id = ((cmd_mrq->sbc->arg >> 16) & 0x1f);
-				mt_biolog_cmdq_queue_task(task_id, cmd_mrq);
 				if (host->task_id_index & (1 << task_id)) {
 					pr_err(
 "[%s] BUG!!! task_id %d used, task_id_index 0x%08lx, areq_cnt = %d, cq_wait_rdy = %d\n",
@@ -661,13 +651,11 @@ int mmc_run_queue_thread(void *data)
 		}
 
 		/* Sleep when nothing to do */
-		mt_biolog_cmdq_check();
 		set_current_state(TASK_INTERRUPTIBLE);
 		if (atomic_read(&host->areq_cnt) == 0)
 			schedule();
 		set_current_state(TASK_RUNNING);
 	}
-	mt_bio_queue_free(current);
 	return 0;
 }
 
@@ -1659,8 +1647,6 @@ struct mmc_async_req *mmc_start_areq(struct mmc_host *host,
 	/* The previous request is still going on... */
 	if (status == MMC_BLK_NEW_REQUEST)
 		return NULL;
-	if (host->areq)
-		mt_biolog_mmcqd_req_end(host->areq->mrq->data);
 
 	/* Fine so far, start the new request! */
 	if (status == MMC_BLK_SUCCESS && areq) {
@@ -1669,13 +1655,7 @@ struct mmc_async_req *mmc_start_areq(struct mmc_host *host,
 			start_err = __mmc_start_data_req(host, areq->mrq_que);
 		else
 #endif
-		{
-			do {
-				start_err =
-					__mmc_start_data_req(host, areq->mrq);
-				mt_biolog_mmcqd_req_start(host);
-			} while (0);
-		}
+			start_err = __mmc_start_data_req(host, areq->mrq);
 	}
 
 #ifdef CONFIG_MTK_EMMC_CQ_SUPPORT
