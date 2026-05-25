@@ -615,19 +615,6 @@ static void dump_lastpc(void)
 #endif
 }
 
-static void dump_platform_debug_info(void)
-{
-	if (ram_console_buffer == NULL) {
-		pr_notice("dump_spm_latch_info: ram console buffer is NULL!\n");
-		return;
-	}
-#ifdef CONFIG_MTK_AEE_SAVE_DEBUGINFO_CONSOLE
-	ramoops_append_plat_log("\n-- platform_debug info --\n");
-	ramoop_append_buffer((char *)ram_console_buffer + ram_console_buffer->off_console,
-				ram_console_buffer->log_size);
-#endif
-}
-
 static int __init ram_console_init(struct ram_console_buffer *buffer,
 		size_t buffer_size)
 {
@@ -635,7 +622,6 @@ static int __init ram_console_init(struct ram_console_buffer *buffer,
 	buffer->sz_buffer = buffer_size;
 
 	dump_lastpc();
-	dump_platform_debug_info();
 
 	if (buffer->sig != REBOOT_REASON_SIG  ||
 			ram_console_check_header(buffer)) {
@@ -656,11 +642,9 @@ static int __init ram_console_init(struct ram_console_buffer *buffer,
 	buffer->off_console = buffer->off_linux +
 		ALIGN(sizeof(struct last_reboot_reason), 64);
 	buffer->sz_console = buffer->sz_buffer - buffer->off_console;
-#ifndef CONFIG_MTK_AEE_SAVE_DEBUGINFO_CONSOLE
 	/* off_console is used for saving latch spm info in lk stage */
 	buffer->log_start = 0;
 	buffer->log_size = 0;
-#endif
 
 	memset_io((void *)buffer + buffer->off_linux, 0,
 			buffer_size - buffer->off_linux);
