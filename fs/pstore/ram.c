@@ -267,11 +267,7 @@ static ssize_t ftrace_log_combine(struct persistent_ram_zone *dest,
 	return 0;
 }
 
-#ifdef CONFIG_MTK_AEE_SAVE_LAST_ATF_LOG_CONSOLE
-#define PLAT_LOG_BUFFER_SIZE 135168
-#else
 #define PLAT_LOG_BUFFER_SIZE 4096
-#endif
 static char plat_log_buf[PLAT_LOG_BUFFER_SIZE + 1];
 static size_t plat_log_size;
 void ramoops_append_plat_log(const char *fmt, ...)
@@ -282,21 +278,6 @@ void ramoops_append_plat_log(const char *fmt, ...)
 		va_start(ap, fmt);
 		plat_log_size += vscnprintf(plat_log_buf + plat_log_size, PLAT_LOG_BUFFER_SIZE - plat_log_size, fmt, ap);
 		va_end(ap);
-	} else {
-		pr_err("logging buffer size(%zu) may greater than PLAT_LOG_BUFFER_SIZE(%zu)\n",
-			plat_log_size, (size_t)PLAT_LOG_BUFFER_SIZE);
-	}
-}
-void ramoop_append_buffer(const void *buffer, size_t size)
-{
-	if (PLAT_LOG_BUFFER_SIZE > plat_log_size) {
-		if (size > PLAT_LOG_BUFFER_SIZE - plat_log_size) {
-			pr_info("append buf size(%zu) is greater than free buf size(%zu)\n",
-				size, (size_t)(PLAT_LOG_BUFFER_SIZE - plat_log_size));
-			size = PLAT_LOG_BUFFER_SIZE - plat_log_size;
-		}
-		memcpy(plat_log_buf + plat_log_size, buffer, size);
-		plat_log_size += size;
 	} else {
 		pr_err("logging buffer size(%zu) may greater than PLAT_LOG_BUFFER_SIZE(%zu)\n",
 			plat_log_size, (size_t)PLAT_LOG_BUFFER_SIZE);
