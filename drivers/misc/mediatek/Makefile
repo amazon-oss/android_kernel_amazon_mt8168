@@ -121,4 +121,3 @@ ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/met_drv/),)
 obj-y += met_drv/
 endif
 obj-$(CONFIG_MTK_DEBUG_LATCH) += debug_latch/
-obj-$(CONFIG_MTK_SYSTRACKER)   += systracker/
