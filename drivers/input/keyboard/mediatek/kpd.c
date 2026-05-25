@@ -478,9 +478,6 @@ static int kpd_pdrv_probe(struct platform_device *pdev)
 #ifdef KPD_KEY_MAP
 	__set_bit(KPD_KEY_MAP, kpd_input_dev->keybit);
 #endif
-#ifdef CONFIG_MTK_MRDUMP_KEY
-	__set_bit(KEY_RESTART, kpd_input_dev->keybit);
-#endif
 
 	err = input_register_device(kpd_input_dev);
 	if (err) {
@@ -501,9 +498,6 @@ static int kpd_pdrv_probe(struct platform_device *pdev)
 		input_unregister_device(kpd_input_dev);
 		return err;
 	}
-#ifdef CONFIG_MTK_MRDUMP_KEY
-	mt_eint_register();
-#endif
 #ifdef CONFIG_MTK_PMIC_NEW_ARCH
 	long_press_reboot_function_setting();
 #endif

@@ -174,7 +174,6 @@ __weak int aee_kernel_Powerkey_is_press(void)
 	return 0;
 }
 
-#ifndef CONFIG_MTK_AEE_IPANIC
 
 void *aee_excp_regs;
 
@@ -191,7 +190,6 @@ __weak void aee_stop_nested_panic(struct pt_regs *regs)
 {
 }
 
-#endif
 
 __weak int mtk_rgu_status_is_sysrst(void)
 {
