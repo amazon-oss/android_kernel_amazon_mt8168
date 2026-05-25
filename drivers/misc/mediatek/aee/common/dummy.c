@@ -23,8 +23,6 @@
 
 struct proc_dir_entry;
 
-#ifndef CONFIG_MTK_AEE_FEATURE
-
 __weak void aee_sram_printk(const char *fmt, ...)
 {
 }
@@ -167,10 +165,6 @@ __weak void aee_disable_api(void)
 {
 }
 
-#endif
-
-#ifndef CONFIG_MTK_AEE_AED
-
 __weak void aee_kernel_wdt_kick_Powkey_api(const char *module, int msg)
 {
 }
@@ -179,8 +173,6 @@ __weak int aee_kernel_Powerkey_is_press(void)
 {
 	return 0;
 }
-
-#endif
 
 #ifndef CONFIG_MTK_AEE_IPANIC
 

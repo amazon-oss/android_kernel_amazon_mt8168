@@ -34,9 +34,6 @@
 #include <linux/atomic.h>
 #include <linux/irq.h>
 #include <linux/syscore_ops.h>
-#ifdef CONFIG_MTK_AEE_AED
-#include <mt-plat/aee.h>
-#endif
 #include <mt-plat/mtk_secure_api.h>
 
 /*#define ATF_LOGGER_DEBUG*/
@@ -73,12 +70,6 @@ union atf_log_ctl_t {
 		unsigned int atf_crash_flag;        /*  0x40 */
 		/* for FIQ/IRQ footprint, print in crash log*/
 		unsigned int atf_crash_write_pos;
-#ifdef CONFIG_MTK_AEE_AED
-		unsigned long long except_write_pos_per_cpu[AEE_MTK_CPU_NUMS];
-		unsigned long long fiq_irq_enter_timestamp[AEE_MTK_CPU_NUMS];
-		unsigned long long fiq_irq_quit_timestamp[AEE_MTK_CPU_NUMS];
-		unsigned int irq_num[AEE_MTK_CPU_NUMS];
-#endif
 	} info;
 	unsigned char data[ATF_LOG_CTRL_BUF_SIZE];
 };
