@@ -39,9 +39,6 @@
 #define AUDIO_DEF_H
 
 #include "mtk-auddrv-type-def.h"
-#ifdef CONFIG_MTK_AEE_FEATURE
-#include <mt-plat/aee.h>
-#endif
 
 #define PM_MANAGER_API
 #define AUDIO_MEMORY_SRAM
@@ -51,13 +48,7 @@
 /* if need assert , use AUDIO_ASSERT(true) */
 #define AUDIO_ASSERT(value) WARN_ON(value)
 
-#ifdef CONFIG_MTK_AEE_FEATURE
-#define AUDIO_AEE(message)                                                     \
-	(aee_kernel_exception_api(__FILE__, __LINE__, DB_OPT_FTRACE, message,  \
-				  "audio dump ftrace"))
-#else
 #define AUDIO_AEE(message)
-#endif
 
 /**********************************
  *  Other Definitions             *

@@ -668,12 +668,6 @@ static int wmt_thz_get_temp(struct thermal_zone_device *thz_dev, int *pv)
 
 	g_prev_temp = g_curr_temp;
 	if (sensor_select < 0 || sensor_select >= NR_TS_SENSORS) {
-		#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__, DB_OPT_DEFAULT,
-					"%s ",
-					"sensor_select: %d\n",
-					__func__, sensor_select);
-		#endif
 		sensor_select = 0;
 	}
 
@@ -1386,12 +1380,6 @@ struct file *filp, const char __user *buf, size_t len, loff_t *data)
 		tt_wifi_low, tp_wifi_rise, tp_wifi_fall);
 
 	if (sensor_select < 0 || sensor_select >= NR_TS_SENSORS) {
-		#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__, DB_OPT_DEFAULT,
-					"%s ",
-					"sensor_select: %d\n",
-					__func__, sensor_select);
-		#endif
 		sensor_select = 0;
 	}
 /* wmt_wifi_in_soc_write ret 13 1 3 3 0 70000 3000 1000
@@ -1714,11 +1702,6 @@ struct file *filp, const char __user *buf, size_t count, loff_t *data)
 		}
 
 		if (g_num_trip < 0 || g_num_trip > 10) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT, "wmt_tm_write",
-						"Bad argument");
-			#endif
 			wmt_tm_info("[%s] bad argument = %s\n", __func__,
 						ptr_tm_data->desc);
 			kfree(ptr_tm_data);
@@ -1816,11 +1799,6 @@ struct file *filp, const char __user *buf, size_t count, loff_t *data)
 	}
 
 	wmt_tm_info("[%s] bad argument = %s\n", __func__, ptr_tm_data->desc);
-    #ifdef CONFIG_MTK_AEE_FEATURE
-	aee_kernel_warning_api(__FILE__, __LINE__, DB_OPT_DEFAULT,
-							"wmt_tm_write",
-							"Bad argument");
-    #endif
 	kfree(ptr_tm_data);
 	return -EINVAL;
 }

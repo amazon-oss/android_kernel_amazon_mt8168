@@ -210,11 +210,6 @@ static int get_sys_cpu_usage_info_ex(void)
 
 	for_each_online_cpu(nCoreIndex) {
 		if (nCoreIndex >= NO_CPU_CORES) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning("thermal",
-				"nCoreIndex %d over NO_CPU_CORES %d\n",
-				nCoreIndex, NO_CPU_CORES);
-			#endif
 			return 0;
 		}
 		/* Get CPU Info */
@@ -351,12 +346,6 @@ static int get_sys_all_cpu_freq_info(void)
 					mtktscpu_limited_dmips);
 
 			if (dmips_limit_warned == false) {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning("thermal",
-						"cpu %d over limit %d\n",
-						cpu_total_dmips,
-						mtktscpu_limited_dmips);
-				#endif
 				dmips_limit_warned = true;
 			}
 		}

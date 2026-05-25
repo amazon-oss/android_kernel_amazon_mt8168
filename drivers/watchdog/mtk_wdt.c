@@ -31,10 +31,6 @@
 #include <linux/of.h>
 #include <linux/of_irq.h>
 #include <linux/platform_device.h>
-#ifdef CONFIG_FIQ_GLUE
-#include <linux/irqchip/mtk-gic-extend.h>
-#include <mt-plat/aee.h>
-#endif
 #include <linux/types.h>
 #include <linux/watchdog.h>
 #include <linux/notifier.h>
@@ -512,18 +508,6 @@ static const struct watchdog_ops mtk_wdt_ops = {
 	.set_timeout	= mtk_wdt_set_timeout,
 };
 
-#ifdef CONFIG_FIQ_GLUE
-static void wdt_fiq(void *arg, void *regs, void *svc_sp)
-{
-	unsigned int wdt_mode_val;
-	void __iomem *wdt_base = ((struct mtk_wdt_dev *)arg)->wdt_base;
-
-	wdt_mode_val = __raw_readl(wdt_base + WDT_STATUS);
-	writel(wdt_mode_val, wdt_base + WDT_NONRST_REG);
-
-	aee_wdt_fiq_info(arg, regs, svc_sp);
-}
-#else
 #if 0
 static void wdt_report_info(void)
 {
@@ -553,7 +537,6 @@ static irqreturn_t mtk_wdt_isr(int irq, void *dev_id)
 
 	return IRQ_HANDLED;
 }
-#endif
 #endif
 
 int mtk_rgu_cfg_dvfsrc(int enable)

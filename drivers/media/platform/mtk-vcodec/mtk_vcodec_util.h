@@ -111,23 +111,9 @@ extern bool mtk_vcodec_perf;
 
 #endif
 
-#ifdef CONFIG_MTK_AEE_FEATURE
-#define v4l2_aee_print(string, args...) do {\
-	char vcu_name[100];\
-	int ret;\
-	ret = snprintf(vcu_name, 100, "[MTK_V4L2] "string, ##args); \
-	if (ret > 0)\
-		aee_kernel_warning_api(__FILE__, __LINE__, \
-			DB_OPT_MMPROFILE_BUFFER | DB_OPT_NE_JBT_TRACES, \
-			vcu_name, "[MTK_V4L2] error:"string, ##args); \
-	pr_info("[MTK_V4L2] error:"string, ##args);  \
-	} while (0)
-#else
 #define v4l2_aee_print(string, args...) {\
 		pr_info("[MTK_V4L2] error:"string, ##args);  \
 	}
-
-#endif
 
 static __attribute__((used)) unsigned int time_ms_s[2][2], time_ms_e[2][2];
 #define time_check_start(is_enc, id) {\
