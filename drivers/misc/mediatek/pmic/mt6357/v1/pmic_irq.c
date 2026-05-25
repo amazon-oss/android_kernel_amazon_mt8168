@@ -35,9 +35,6 @@
 #include <linux/extcon.h>
 #endif
 
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-#include <mt-plat/aee.h>
-#endif
 #include <mt-plat/upmu_common.h>
 #include <mt-plat/mtk_reboot.h>
 #ifdef CONFIG_MTK_PMIC_WRAP_HAL
@@ -416,10 +413,6 @@ void chrdet_int_handler(void)
 /* General OC Int Handler */
 static void oc_int_handler(enum PMIC_IRQ_ENUM intNo, const char *int_name)
 {
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-	char oc_str[30] = "";
-#endif
-
 	IRQLOG("[%s] int name=%s\n", __func__, int_name);
 	switch (intNo) {
 	case INT_VCN33_OC:
@@ -429,12 +422,6 @@ static void oc_int_handler(enum PMIC_IRQ_ENUM intNo, const char *int_name)
 	default:
 		/* issue AEE exception and disable OC interrupt */
 		kernel_dump_exception_reg();
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-		snprintf(oc_str, 30, "PMIC OC:%s", int_name);
-		aee_kernel_warning(oc_str
-				, "\nCRDISPATCH_KEY:PMIC OC\nOC Interrupt: %s"
-				, int_name);
-#endif
 		pmic_enable_interrupt(intNo, 0, "PMIC");
 		pr_notice(PMICTAG "[PMIC_INT] disable OC interrupt: %s\n"
 		       , int_name);
@@ -446,9 +433,6 @@ static void md_oc_int_handler(enum PMIC_IRQ_ENUM intNo, const char *int_name)
 {
 	int ret = 0;
 	int data_int32 = 0;
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-	char oc_str[30] = "";
-#endif
 
 	switch (intNo) {
 	case INT_VPA_OC:
@@ -467,11 +451,6 @@ static void md_oc_int_handler(enum PMIC_IRQ_ENUM intNo, const char *int_name)
 		break;
 	}
 #ifdef CONFIG_MTK_CCCI_DEVICES
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-	snprintf(oc_str, 30, "PMIC OC:%s", int_name);
-	aee_kernel_warning(oc_str, "\nCRDISPATCH_KEY:MD OC\nOC Interrupt: %s"
-			   , int_name);
-#endif
 	ret = exec_ccci_kern_func_by_md_id(MD_SYS1, ID_PMIC_INTR
 					   , (char *)&data_int32, 4);
 #endif
