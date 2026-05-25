@@ -25,9 +25,6 @@
 #include <mt-plat/mtk_meminfo.h>
 #include <mt-plat/mtk_ccci_common.h>
 #include <mt-plat/mtk_secure_api.h>
-#ifdef CONFIG_MTK_AEE_FEATURE
-#include <mt-plat/aee.h>
-#endif
 
 #include <mt_emi.h>
 #include "mpu_v1.h"

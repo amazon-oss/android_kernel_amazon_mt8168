@@ -41,9 +41,6 @@
 /* #include <mach/irqs.h> */
 #include <linux/dma-mapping.h>
 #include <linux/compat.h>
-#ifdef CONFIG_MTK_AEE_FEATURE
-#include "mt-plat/aee.h"
-#endif
 #include "mt-plat/mtk_boot.h"
 #include "debug.h"
 #include "ddp_hal.h"
@@ -107,16 +104,7 @@ static struct disp_session_input_config session_input;
 #define DISP_DEFAULT_UI_LAYER_ID (DDP_OVL_LAYER_MUN-1)
 #define DISP_CHANGED_UI_LAYER_ID (DDP_OVL_LAYER_MUN-2)
 #define NOT_REFERENCED(x)   { (x) = (x); }
-#ifdef CONFIG_MTK_AEE_FEATURE
-#define CHECK_RET(expr)    \
-do {                   \
-	int ret = (expr);  \
-	aee_kernel_exception("mtkfb", "[DISP]error:%s,%d", \
-	 __FILE__, __LINE__);  \
-} while (0)
-#else
 #define CHECK_RET(expr)
-#endif
 #define MTKFB_LOG(fmt, arg...) \
 	do { \
 		if (mtkfb_log_on) \

@@ -1759,7 +1759,7 @@ static irqreturn_t mt_pmic_wrap_irq(int irqno, void *dev_id)
 		if (ret < 0)
 			pr_notice("snprintf fail, ret=%d\n", ret);
 
-		aee_kernel_warning(str, str);
+		pr_warn("%s\n", str);
 		pwrap_logging_at_isr();
 		pwrap_reenable_pmic_logging();
 		WRAP_WR32(PMIC_WRAP_INT0_EN, 0xffffffff);

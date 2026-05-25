@@ -13,10 +13,6 @@
 
 #include "cmdq_def.h"
 
-#if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
-#include <mt-plat/aee.h>
-#endif
-
 #define CMDQ_EVENT_ENUM cmdq_event
 
 #define CMDQ_PHYS_TO_AREG(addr) ((addr) & 0xFFFFFFFF) /* truncate directly */
@@ -102,31 +98,6 @@ if (status < 0)		\
 	break;			\
 }
 
-#if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
-#define CMDQ_AEE_EX(DB_OPTs, tag, string, args...) \
-{		\
-do {			\
-	char dispatchedTag[50]; \
-	int len = snprintf(dispatchedTag, 50, "CRDISPATCH_KEY:%s", tag); \
-	if (len >= 50) \
-		pr_debug("%s:%d len:%d over 50\n", __func__, __LINE__, len); \
-	pr_notice("[CMDQ][AEE]"string, ##args); \
-	cmdq_core_save_first_dump("[CMDQ][AEE]"string, ##args); \
-	cmdq_core_turnoff_first_dump(); \
-	aee_kernel_warning_api(__FILE__, __LINE__, \
-		DB_OPT_DEFAULT | DB_OPT_PROC_CMDQ_INFO | \
-		DB_OPT_MMPROFILE_BUFFER | DB_OPT_FTRACE | DB_OPTs, \
-		dispatchedTag, "error: "string, ##args); \
-} while (0);	\
-}
-
-#define CMDQ_AEE(tag, string, args...) \
-do { \
-	if (cmdq_core_aee_enable()) \
-		CMDQ_AEE_EX(DB_OPT_DUMP_DISPLAY, tag, string, ##args) \
-} while (0)
-
-#else
 #define CMDQ_AEE(tag, string, args...) \
 {		\
 do {			\
@@ -140,7 +111,6 @@ do {			\
 	cmdq_core_turnoff_first_dump(); \
 } while (0);	\
 }
-#endif
 
 /*#define CMDQ_PROFILE*/
 

@@ -2074,42 +2074,18 @@ static ssize_t tscpu_write_atm_setting
 								i_first_step;
 
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_theta_r > 0)
 				PACKAGE_THETA_JA_RISES[i_id] = i_theta_r;
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_theta_f > 0)
 				PACKAGE_THETA_JA_FALLS[i_id] = i_theta_f;
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_budget_change >= 0)
 				MINIMUM_BUDGET_CHANGES[i_id] = i_budget_change;
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_min_cpu_pwr > 0)
 				MINIMUM_CPU_POWERS[i_id] = i_min_cpu_pwr;
@@ -2120,12 +2096,6 @@ static ssize_t tscpu_write_atm_setting
 				/* choose OPP with power "<=" limit */
 #endif
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_max_cpu_pwr > 0)
 				MAXIMUM_CPU_POWERS[i_id] = i_max_cpu_pwr;
@@ -2136,12 +2106,6 @@ static ssize_t tscpu_write_atm_setting
 				/* choose OPP with power "<=" limit */
 #endif
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 			if (i_min_gpu_pwr > 0) {
 				/* choose OPP with power "<=" limit */
@@ -2156,12 +2120,6 @@ static ssize_t tscpu_write_atm_setting
 					(int) mt_gpufreq_get_min_power() + 1;
 				/* choose OPP with power "<=" limit */
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 
 			if (i_max_gpu_pwr > 0) {
@@ -2177,12 +2135,6 @@ static ssize_t tscpu_write_atm_setting
 					(int) mt_gpufreq_get_max_power() + 1;
 				/* choose OPP with power "<=" limit */
 			else {
-				#ifdef CONFIG_MTK_AEE_FEATURE
-				aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT,
-						"tscpu_write_atm_setting",
-						"Wrong thermal policy");
-				#endif
 			}
 
 			active_adp_cooler = i_id;
@@ -2206,12 +2158,6 @@ static ssize_t tscpu_write_atm_setting
 					MINIMUM_GPU_POWERS[i_id],
 					MAXIMUM_GPU_POWERS[i_id]);
 		} else {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT,
-					"tscpu_write_atm_setting",
-					"Wrong thermal policy");
-			#endif
 		}
 
 		return count;
@@ -2456,71 +2402,23 @@ struct file *file, const char __user *buffer, size_t count, loff_t *data)
 			t_TPCB_EXTEND);
 
 		if (t_ctm_on < 0 || t_ctm_on > 2) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_MAX_TARGET_TJ < -20000 || t_MAX_TARGET_TJ > 200000) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_STEADY_TARGET_TJ < -20000
 				|| t_STEADY_TARGET_TJ > 200000){
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_TRIP_TPCB < -20000 || t_TRIP_TPCB > 200000) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_STEADY_TARGET_TPCB < -20000
 		|| t_STEADY_TARGET_TPCB > 200000) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_MAX_EXIT_TJ < -20000 || t_MAX_EXIT_TJ > 200000) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_STEADY_EXIT_TJ < -20000 || t_STEADY_EXIT_TJ > 200000) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		if (t_COEF_AE < 0 || t_COEF_BE < 0
 			|| t_COEF_AX < 0 || t_COEF_BX < 0) {
-			#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-							DB_OPT_DEFAULT,
-							"tscpu_write_ctm",
-							"Wrong thermal policy");
-			#endif
 		}
 		/* no parameter checking here */
 		ctm_on = t_ctm_on;	/* 2: cATM+, 1: cATMv1, 0: off */

@@ -15,10 +15,6 @@
 #include <linux/of_address.h>
 #include <mt-plat/sync_write.h>
 #include <mt-plat/mtk_io.h>
-#ifdef CONFIG_MTK_AEE_FEATURE
-#include <mt-plat/aee.h>
-#include <mt-plat/mtk_ram_console.h>
-#endif
 
 #include "mt_emi.h"
 
