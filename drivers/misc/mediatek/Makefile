@@ -116,7 +116,4 @@ obj-y   += performance/
 obj-$(CONFIG_MTK_VOW_SUPPORT)  += vow/
 obj-y += io_boost/
 obj-$(CONFIG_MTK_PERF_TRACKER) += perf/
-ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/met_drv/),)
-obj-y += met_drv/
-endif
 obj-$(CONFIG_MTK_DEBUG_LATCH) += debug_latch/
