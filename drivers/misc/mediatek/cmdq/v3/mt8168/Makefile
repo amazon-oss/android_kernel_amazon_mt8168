@@ -22,9 +22,6 @@ ifeq ($(strip $(CONFIG_MTK_PQ_COLOR_MODE)),"MDP")
 ccflags-y += -DCMDQ_MDP_COLOR
 endif
 
-# Enable MET
-ccflags-y += -DMET_USER_EVENT_SUPPORT
-
 # Enable AEE
 ccflags-y += -DCMDQ_AEE_READY
 
