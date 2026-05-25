@@ -43,8 +43,6 @@
 #include "../workqueue_internal.h"
 #include "../smpboot.h"
 
-#include "mtk_perf.h"
-
 #define CREATE_TRACE_POINTS
 #include <trace/events/sched.h>
 #include "walt.h"
@@ -4280,10 +4278,6 @@ void scheduler_tick(void)
 	rq_unlock(rq, &rf);
 
 	perf_event_task_tick();
-
-#ifdef CONFIG_MTK_PERF_TRACKER
-	perf_tracker(sched_ktime_clock());
-#endif
 
 #ifdef CONFIG_SMP
 	rq->idle_balance = idle_cpu(cpu);
