@@ -57,7 +57,6 @@
 
 #include <linux/uaccess.h>
 
-#include "mtk_mmc_block.h"
 #include "queue.h"
 #include "block.h"
 #include "core.h"
@@ -2495,9 +2494,6 @@ static int mmc_blk_cmdq_issue_rw_rq(struct mmc_queue *mq, struct request *req)
 			active_small_sector_read = 1;
 	}
 
-	mt_biolog_cqhci_queue_task(mc_rq->mrq.req->tag,
-		&mc_rq->mrq);
-
 	ret = mmc_blk_cmdq_start_req(card->host, mc_rq);
 	if (!ret && active_small_sector_read)
 		host->cmdq_ctx.active_small_sector_read_reqs++;
@@ -3067,7 +3063,6 @@ void mmc_blk_cmdq_complete_rq(struct request *rq)
 		blk_end_request_all(rq, err);
 		goto out;
 	}
-	mt_biolog_cqhci_complete(cmdq_req->tag);
 	blk_end_request(rq, err, cmdq_req->data.bytes_xfered);
 
 out:
@@ -3127,7 +3122,6 @@ static void mmc_blk_issue_rw_rq(struct mmc_queue *mq, struct request *new_req)
 	if (!mq->qcnt)
 		return;
 
-	mt_biolog_mmcqd_req_check();
 	do {
 		if (new_req) {
 			/*
@@ -4573,8 +4567,6 @@ static int __init mmc_blk_init(void)
 	if (res)
 		goto out_blkdev_unreg;
 
-	mt_mmc_biolog_init();
-
 	return 0;
 
 out_blkdev_unreg:
@@ -4590,7 +4582,6 @@ static void __exit mmc_blk_exit(void)
 {
 	mmc_unregister_driver(&mmc_driver);
 	unregister_blkdev(MMC_BLOCK_MAJOR, "mmc");
-	mt_mmc_biolog_exit();
 	unregister_chrdev_region(mmc_rpmb_devt, MAX_DEVICES);
 	bus_unregister(&mmc_rpmb_bus_type);
 }
