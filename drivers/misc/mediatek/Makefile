@@ -114,5 +114,4 @@ obj-$(CONFIG_THERMAL)   += thermal/
 obj-y   += performance/
 obj-$(CONFIG_MTK_VOW_SUPPORT)  += vow/
 obj-y += io_boost/
-obj-$(CONFIG_MTK_PERF_TRACKER) += perf/
 obj-$(CONFIG_MTK_DEBUG_LATCH) += debug_latch/
