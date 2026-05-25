@@ -9,34 +9,3 @@ config MTK_AEE_FEATURE
 	  It can collect and dump information to filesystem
 	  (/sdcard/mtklog/aee_exp)  when exceptions occur(E.g. kernel
 	  panic/android system server crash and ..)
-
-config MTK_AEE_IPANIC
-	tristate "Enable AEE Kernel Panic Dump"
-	default n
-	help
-	  MTK_AEE_IPANIC is the kernel config of ipanic feature designed by
-	  MTK, which is the enhancement of kernel defaut panic flow, and
-	  combined with aee. It will do some hook function and get some
-	  kernel panic information for debug.
-
-config MTK_AEE_MRDUMP
-	bool "MT-RAMDUMP support"
-	default n
-	help
-	  MTK_AEE_MRDUMP is the kernel config of MRDUMP feature
-	  MRDUMP (Memory RAM Dump) based on MT-RAMDUMP is designed as a memory
-	  dump mechanism for debugging system to dump DRAM content at MTK
-	  android phone platform
-
-config AEE_DEBUG_CRASH_NOTES_BYPASS_MRDUMP_CB
-	bool "crash_notes force support"
-	default n
-	help
-	  AEE_DEBUG_CRASH_NOTES_BYPASS_MRDUMP_CB is the kernel config to bypass
-	  getting the mrdump_cb when get the crash_notes in panic flow.
-
-config CHECK_MTK8168_SRAM_STATUS
-	bool "CPU sram status log print"
-	default n
-	---help---
-	  Enable cpu sram status log print

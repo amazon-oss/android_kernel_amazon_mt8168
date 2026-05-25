@@ -11,8 +11,6 @@
 # GNU General Public License for more details.
 #
 
-subdir-ccflags-y += -Idrivers/misc/mediatek/aee/mrdump/
-subdir-ccflags-y += -Idrivers/misc/mediatek/aee/ipanic/
 
 obj-y	+= aee.o
 aee-y	:=dummy.o
