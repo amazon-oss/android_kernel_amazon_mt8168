@@ -1851,9 +1851,6 @@ static int mtkfb_pan_display_proxy(struct fb_var_screeninfo *var,
 #ifdef FREE_FB_BUFFER
 	int err = 0;
 #endif
-#ifdef CONFIG_MTPROF_APPLAUNCH	/* eng enable, user disable */
-	LOG_PRINT(ANDROID_LOG_INFO, "AppLaunch", "mtkfb_pan_display_proxy.\n");
-#endif
 #ifdef FREE_FB_BUFFER
 	down_read(&fb_free_lock);
 	if (is_fb_freed) {
