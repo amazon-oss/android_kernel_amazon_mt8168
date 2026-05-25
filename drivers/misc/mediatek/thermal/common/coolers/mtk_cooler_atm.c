@@ -450,17 +450,6 @@ mt_ppm_thermal_get_min_power(void)
 }
 
 
-void  __attribute__ ((weak))
-set_uartlog_status(bool value)
-{
-}
-
-bool  __attribute__ ((weak))
-mt_get_uartlog_status(void)
-{
-	return 0;
-}
-
 /*=============================================================*/
 
 /*
@@ -3074,11 +3063,6 @@ static int atm_loop(void)
 {
 #endif
 	int temp;
-#ifdef ENALBE_UART_LIMIT
-#if ENALBE_UART_LIMIT
-	static int hasDisabled;
-#endif
-#endif
 	char buffer[128];
 	unsigned long polling_time;
 #if KRTATM_TIMER == KRTATM_HR
@@ -3115,32 +3099,6 @@ static int atm_loop(void)
 		print_risky_temps(buffer, temp, 0);
 #endif
 
-#ifdef ENALBE_UART_LIMIT
-#if ENALBE_UART_LIMIT
-	temp = atm_curr_maxtj;
-	if ((TEMP_DIS_UART - TEMP_TOLERANCE) < temp) {
-		/************************************************
-		 *	Disable UART log
-		 ************************************************
-		 */
-		if (mt_get_uartlog_status()) {
-			hasDisabled = 1;
-			set_uartlog_status(false);
-		}
-	}
-
-	if (temp < (TEMP_EN_UART + TEMP_TOLERANCE)) {
-		/*************************************************
-		 *	Restore UART log
-		 ************************************************
-		 */
-		if (!mt_get_uartlog_status() && hasDisabled)
-			set_uartlog_status(true);
-
-		hasDisabled = 0;
-	}
-#endif
-#endif
 
 	if (krtatm_thread_handle != NULL)
 		wake_up_process(krtatm_thread_handle);
