@@ -11,7 +11,6 @@
 # GNU General Public License for more details.
 #
 
-subdir-ccflags-y += -Idrivers/misc/mediatek/mtprof/
 subdir-ccflags-y += -Idrivers/misc/mediatek/aee/mrdump/
 subdir-ccflags-y += -Idrivers/misc/mediatek/aee/ipanic/
 

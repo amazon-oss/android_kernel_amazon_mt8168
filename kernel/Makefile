@@ -5,7 +5,6 @@
 
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat
-subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/mtprof
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/sched
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/mcdi/include
 
