@@ -19,9 +19,6 @@
 #include <linux/list.h>
 #include <linux/init.h>
 #include <linux/smp.h>
-#ifdef CONFIG_MTK_SCHED_MONITOR
-#include "mtk_sched_mon.h"
-#endif
 #include <linux/io.h>
 #include <linux/delay.h>
 #include <linux/hardirq.h>
@@ -510,13 +507,6 @@ void aee_wdt_atf_info(unsigned int cpu, struct pt_regs *regs)
 	/* add __per_cpu_offset */
 	mrdump_mini_add_entry((unsigned long)__per_cpu_offset,
 			MRDUMP_MINI_SECTION_SIZE);
-
-#ifdef CONFIG_MTK_SCHED_MONITOR
-#ifdef CONFIG_MTK_RAM_CONSOLE
-	aee_rr_rec_fiq_step(AEE_FIQ_STEP_WDT_IRQ_SCHED);
-#endif
-	mt_aee_dump_sched_traces();
-#endif
 
 #ifdef CONFIG_SCHED_DEBUG
 	sysrq_sched_debug_show_at_AEE();
