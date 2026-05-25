@@ -60,19 +60,6 @@ void mtkfb_fence_log_enable(bool enable)
 		enable ? "enabled" : "disabled");
 }
 
-#ifdef CONFIG_MTK_AEE_FEATURE
-#ifndef ASSERT
-#define ASSERT(expr)						\
-	do {							\
-		if (expr)					\
-			break;					\
-		pr_debug("FENCE ASSERT FAILED %s, %d\n", \
-			__FILE__, __LINE__);\
-		aee_kernel_exception("fence", "[FENCE]error:", \
-			__FILE__, __LINE__);\
-	} while (0)
-#endif
-#else
 #ifndef ASSERT
 #define ASSERT(expr)						\
 	do {							\
@@ -81,7 +68,6 @@ void mtkfb_fence_log_enable(bool enable)
 		pr_debug("FENCE ASSERT FAILED %s, %d\n", \
 			__FILE__, __LINE__);\
 	} while (0)
-#endif
 #endif
 
 int fence_clean_up_task_wakeup;

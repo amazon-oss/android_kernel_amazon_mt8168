@@ -24,10 +24,6 @@
 #include "vpu_hw.h"
 #include "vpubuf-core.h"
 
-#ifdef CONFIG_MTK_AEE_FEATURE
-#include <aee.h>
-#endif
-
 #if defined(CONFIG_MTK_QOS_SUPPORT)
 #define ENABLE_PMQOS
 #include <linux/pm_qos.h>
@@ -987,24 +983,8 @@ bool vpu_is_idle(struct vpu_core *vpu_core);
 			LOG_ERR(format, ##args); \
 	}
 
-#ifdef CONFIG_MTK_AEE_FEATURE
-#define vpu_aee(key, format, args...) \
-	do { \
-		LOG_ERR(format, ##args); \
-		aee_kernel_exception("VPU", \
-			"\nCRDISPATCH_KEY:" key "\n" format, ##args); \
-	} while (0)
-
-#define vpu_aee_warn(key, format, args...) \
-	do { \
-		LOG_ERR(format, ##args); \
-		aee_kernel_warning("VPU", \
-			"\nCRDISPATCH_KEY:" key "\n" format, ##args); \
-	} while (0)
-#else
 #define vpu_aee(key, format, args...)
 #define vpu_aee_warn(key, format, args...)
-#endif
 /* Performance Measure */
 #ifdef VPU_TRACE_ENABLED
 #include <linux/kallsyms.h>

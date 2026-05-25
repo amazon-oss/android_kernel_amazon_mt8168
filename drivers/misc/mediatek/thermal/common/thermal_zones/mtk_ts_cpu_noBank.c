@@ -1176,11 +1176,6 @@ static ssize_t tscpu_write
 		tscpu_unregister_thermal();
 
 		if (num_trip < 0 || num_trip > 10) {
-#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-						DB_OPT_DEFAULT, "tscpu_write",
-						"Bad argument");
-#endif
 			tscpu_dprintk("%s bad argument\n", __func__);
 			kfree(ptr_mtktscpu_data);
 			up(&sem_mutex);
@@ -1372,11 +1367,6 @@ static ssize_t tscpu_write
 	}
 
 	tscpu_dprintk("%s bad argument\n", __func__);
-#ifdef CONFIG_MTK_AEE_FEATURE
-	aee_kernel_warning_api(__FILE__, __LINE__, DB_OPT_DEFAULT,
-							"tscpu_write",
-							"Bad argument");
-#endif
 	kfree(ptr_mtktscpu_data);
 	return -EINVAL;
 }

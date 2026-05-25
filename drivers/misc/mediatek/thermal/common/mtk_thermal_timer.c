@@ -101,41 +101,21 @@ const char *name, void (*start_timer) (void), void (*cancel_timer) (void))
 
 	if (name) {
 		if (strlen(name) >= NAME_LEN) {
-#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT, "mtkTTimer_register",
-					"Name is too long");
-#endif
 			mtkTTimer_dprintk("[%s] Name is too long\n", __func__);
 			return -1;
 		}
 	} else {
-#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT, "mtkTTimer_register",
-					"No name");
-#endif
 		mtkTTimer_dprintk("[%s] No name\n", __func__);
 		return -1;
 	}
 
 	if (tTimerArray.count == MAX_NUM) {
-#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT, "mtkTTimer_register",
-					"Array is full");
-#endif
 		mtkTTimer_dprintk("[%s] Array is full\n", __func__);
 		return -1;
 	}
 
 	index = mtkTTimer_getIndex(name);
 	if (index != -1) {
-#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT, "mtkTTimer_register",
-					"%s registered already", name);
-#endif
 		mtkTTimer_dprintk("[%s] %s registered already\n",
 							__func__, name);
 		return -1;
@@ -168,19 +148,10 @@ int mtkTTimer_unregister(const char *name)
 
 	if (name) {
 		if (strlen(name) >= NAME_LEN) {
-#ifdef CONFIG_MTK_AEE_FEATURE
-			aee_kernel_warning_api(__FILE__, __LINE__,
-					DB_OPT_DEFAULT, "mtkTTimer_unregister",
-					"Name is too long");
-#endif
 			mtkTTimer_dprintk("[%s] Name is too long\n", __func__);
 			return -1;
 		}
 	} else {
-#ifdef CONFIG_MTK_AEE_FEATURE
-		aee_kernel_warning_api(__FILE__, __LINE__, DB_OPT_DEFAULT,
-					"mtkTTimer_unregister", "No name");
-#endif
 		mtkTTimer_dprintk("[%s] No name\n", __func__);
 		return -1;
 	}
