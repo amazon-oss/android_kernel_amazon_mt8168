@@ -23,9 +23,6 @@
 #include <linux/iio/consumer.h>
 #include <mt-plat/upmu_common.h>
 #include <mt-plat/mtk_auxadc_intf.h>
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-#include <mt-plat/aee.h>
-#endif
 #include <mach/mtk_pmic.h>
 #include "include/pmic.h"
 #include "include/pmic_throttling_dlpt.h"
@@ -990,9 +987,6 @@ int get_dlpt_imix(void)
 				pmic_set_hk_reg_value(PMIC_RG_AUXADC_RST, 1);
 				pmic_set_hk_reg_value(PMIC_RG_AUXADC_RST, 0);
 				ptim_unlock();
-#if defined(CONFIG_MTK_SELINUX_AEE_WARNING)
-				aee_kernel_warning("PTIM timeout", "PTIM");
-#endif
 				break;
 			}
 			count_do_ptim++;
