@@ -119,7 +119,6 @@ obj-$(CONFIG_THERMAL)   += thermal/
 obj-y   += performance/
 obj-$(CONFIG_MTK_VOW_SUPPORT)  += vow/
 obj-y += io_boost/
-obj-y += mtprintk/
 obj-$(CONFIG_MTK_PERF_TRACKER) += perf/
 ifneq ($(wildcard $(srctree)/drivers/misc/mediatek/met_drv/),)
 obj-y += met_drv/
