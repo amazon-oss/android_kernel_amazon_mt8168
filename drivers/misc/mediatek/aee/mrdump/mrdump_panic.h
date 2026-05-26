@@ -43,9 +43,6 @@ __weak unsigned int aee_rr_curr_exp_type(void)
 	return -1;
 }
 #endif
-#ifdef CONFIG_SCHED_DEBUG
-extern void sysrq_sched_debug_show_at_AEE(void);
-#endif
 #ifdef CONFIG_MTK_WQ_DEBUG
 extern void wq_debug_dump(void);
 #endif

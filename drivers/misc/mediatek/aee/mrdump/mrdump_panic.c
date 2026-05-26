@@ -55,11 +55,6 @@ int __weak ipanic_atflog_buffer(void *data, unsigned char *buffer,
 	return 0;
 }
 
-void __weak sysrq_sched_debug_show_at_AEE(void)
-{
-	pr_notice("%s weak function at %s\n", __func__, __FILE__);
-}
-
 __weak void console_unlock(void)
 {
 	pr_notice("%s weak function\n", __func__);
