@@ -14,7 +14,6 @@
 LINUXINCLUDE += -include $(srctree)/kernel/sched/sched.h
 
 # For RT monitor
-obj-$(CONFIG_MTK_RT_THROTTLE_MON) += rt_monitor.o
 
 # RQ stats for TLP estimation
 obj-$(CONFIG_MTK_SCHED_RQAVG_US) += rq_stats.o
