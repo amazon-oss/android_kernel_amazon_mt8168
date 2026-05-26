@@ -508,10 +508,6 @@ void aee_wdt_atf_info(unsigned int cpu, struct pt_regs *regs)
 	mrdump_mini_add_entry((unsigned long)__per_cpu_offset,
 			MRDUMP_MINI_SECTION_SIZE);
 
-#ifdef CONFIG_SCHED_DEBUG
-	sysrq_sched_debug_show_at_AEE();
-#endif
-
 	/* avoid lock prove to dump_stack in __debug_locks_off() */
 	xchg(&debug_locks, 0);
 #ifdef CONFIG_MTK_RAM_CONSOLE
