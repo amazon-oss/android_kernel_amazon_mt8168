@@ -66,10 +66,6 @@ ifeq ($(VER),eng)
 ccflags-y += -DGED_DEBUG_IOCTL_LOCK
 endif
 
-ifeq ($(CONFIG_MTK_FTRACE_DEFAULT_ENABLE),y)
-ccflags-y += -DENABLE_GED_SYSTRACE_UTIL
-endif
-
 ifeq ($(CONFIG_MTK_TINYSYS_SSPM_SUPPORT),y)
 #ccflags-y += -DGED_SSPM
 endif
