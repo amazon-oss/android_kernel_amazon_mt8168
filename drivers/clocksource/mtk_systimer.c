@@ -32,33 +32,6 @@
 
 #ifdef CONFIG_MTK_TIMER_SYSTIMER
 
-#define MTK_TIMER_DBG_AEE_DUMP
-
-#ifdef MTK_TIMER_DBG_AEE_DUMP
-#ifdef CONFIG_MTK_RAM_CONSOLE
-
-#include <linux/irqchip/mtk-gic-extend.h>
-#include <mt-plat/mtk_ram_console.h>
-
-static char         dbg_buf[128];
-static unsigned int dbg_setevt_cpu;
-static uint64_t     t_clkevt_in;
-static uint64_t     t_clkevt_out;
-static uint64_t     t_setevt_in;
-static uint64_t     t_setevt_out;
-static uint64_t     t_hdl_in;
-static uint64_t     t_hdl_out;
-
-#define aee_log(fmt, ...) \
-do { \
-	memset(dbg_buf, 0, sizeof(dbg_buf)); \
-	snprintf(dbg_buf, sizeof(dbg_buf), fmt, ##__VA_ARGS__); \
-	aee_sram_fiq_log(dbg_buf); \
-} while (0)
-
-#endif
-#endif
-
 #define STMR0             (0)
 #define NR_STMRS          (1)
 
@@ -150,55 +123,6 @@ static struct irqaction mtk_stmr_irq = {
 	.dev_id = &mtk_stmr_clkevt,
 };
 
-void mtk_timer_clkevt_aee_dump(void)
-{
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	/*
-	 * Notice: print function cannot be used during AEE
-	 * flow to avoid lock issues.
-	 */
-	int cpu_bound;
-	struct mtk_stmr_device *dev =
-		mtk_stmr_id_to_dev(STMR_CLKEVT_ID);
-
-	/* interrupt, clkevt handler and set next time */
-
-	aee_log("[timer-mtk]\n");
-
-	aee_log("int handler entry:    %llu\n",
-		t_hdl_in);
-
-	aee_log("clkevt handler entry: %llu\n",
-		t_clkevt_in);
-
-	aee_log("set next event entry: %llu\n",
-		t_setevt_in);
-
-	aee_log("set next event exit:  %llu\n",
-		t_setevt_out);
-
-	aee_log("clkevt handler exit:  %llu\n",
-		t_clkevt_out);
-
-	aee_log("int handler exit:     %llu\n",
-		t_hdl_out);
-
-	aee_log("set next event cpu:   %u\n",
-		dbg_setevt_cpu);
-
-	aee_log("CON: 0x%x\n",
-		__raw_readl(dev->base_addr + STMR_CON));
-
-	aee_log("VAL: 0x%x\n",
-		__raw_readl(dev->base_addr + STMR_VAL));
-
-	cpu_bound = mt_irq_dump_cpu(mtk_stmr_clkevt.irq);
-
-	aee_log("irq affinity (bc, gic): %d, %d\n",
-		mtk_stmr_clkevt.irq_affinity_on, cpu_bound);
-#endif
-}
-
 /*
  * mtk_stmr_handler users are listed as below,
  *
@@ -208,10 +132,6 @@ static irqreturn_t mtk_stmr_handler(int irq, void *dev_id)
 {
 	unsigned int id = STMR_CLKEVT_ID;
 	struct mtk_stmr_device *dev;
-
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_hdl_in = sched_clock();
-#endif
 
 	dev = mtk_stmr_id_to_dev(id);
 
@@ -225,10 +145,6 @@ static irqreturn_t mtk_stmr_handler(int irq, void *dev_id)
 			pr_info("timer_mtk: no handler for irq %d\n", irq);
 	} else
 		pr_info("timer_mtk: invalid interrupt %d\n", irq);
-
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_hdl_out = sched_clock();
-#endif
 
 	return IRQ_HANDLED;
 }
@@ -284,10 +200,6 @@ static int mtk_stmr_clkevt_next_event(unsigned long ticks,
 {
 	struct mtk_stmr_device *dev = mtk_stmr_id_to_dev(STMR_CLKEVT_ID);
 
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_setevt_in = sched_clock();
-#endif
-
 	/*
 	 * stmr spinlock is not required here since spinlock
 	 * "tick_broadcast_lock" shall be held before.
@@ -305,11 +217,6 @@ static int mtk_stmr_clkevt_next_event(unsigned long ticks,
 
 	mt_reg_sync_writel(STMR_CON_EN | STMR_CON_IRQ_EN,
 		dev->base_addr + STMR_CON);
-
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_setevt_out = sched_clock();
-	dbg_setevt_cpu = smp_processor_id();
-#endif
 
 	return 0;
 }
@@ -337,15 +244,8 @@ static void mtk_stmr_clkevt_handler(unsigned long data)
 {
 	struct clock_event_device *evt = (struct clock_event_device *)data;
 
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_clkevt_in = sched_clock();
-#endif
-
 	evt->event_handler(evt);
 
-#if (defined MTK_TIMER_DBG_AEE_DUMP && defined CONFIG_MTK_RAM_CONSOLE)
-	t_clkevt_out = sched_clock();
-#endif
 }
 
 static inline void mtk_stmr_setup_clkevt(u32 freq, int irq)
