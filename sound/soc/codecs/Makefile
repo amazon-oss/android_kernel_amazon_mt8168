@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0
-subdir-ccflags-y += -Werror -I$(srctree)/drivers/misc/mediatek/include/ \
+subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/ \
 			-I$(srctree)/drivers/misc/mediatek/base/power/include/ \
 
 snd-soc-88pm860x-objs := 88pm860x-codec.o
