@@ -8,9 +8,6 @@
 #include "configfs.h"
 #include "u_f.h"
 #include "u_os_desc.h"
-#ifdef CONFIG_MTPROF
-#include "bootprof.h"
-#endif
 
 #ifdef CONFIG_USB_CONFIGFS_UEVENT
 #include <linux/platform_device.h>
@@ -352,16 +349,6 @@ static ssize_t gadget_dev_desc_UDC_store(struct config_item *item,
 		}
 	}
 	mutex_unlock(&gi->lock);
-#ifdef CONFIG_MTPROF
-	{
-		static int first_shot = 1;
-
-		if (first_shot) {
-			log_boot("USB ready");
-			first_shot = 0;
-		}
-	}
-#endif
 	return len;
 err:
 	kfree(name);
@@ -1512,16 +1499,6 @@ static void android_work(struct work_struct *data)
 					KOBJ_CHANGE, configured);
 		pr_info("%s: sent uevent %s\n", __func__, configured[0]);
 		uevent_sent = true;
-#ifdef CONFIG_MTPROF
-		if (status[1]) {
-			static int first_shot = 1;
-
-			if (first_shot) {
-				log_boot("USB configured");
-				first_shot = 0;
-			}
-		}
-#endif
 	}
 
 	if (status[2]) {
