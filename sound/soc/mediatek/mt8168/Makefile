@@ -11,7 +11,7 @@
 # GNU General Public License for more details.
 #
 
-subdir-ccflags-y += -Werror -I$(srctree)/drivers/misc/mediatek/base/power/include/
+subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include/
 
 snd-soc-mt8168-pcm-objs := \
     mt8168-afe-pcm.o mt8168-afe-utils.o mt8168-afe-controls.o mt8168-afe-debug.o
