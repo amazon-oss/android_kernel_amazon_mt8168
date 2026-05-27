@@ -35,17 +35,6 @@
 #include <linux/init.h>
 #include <linux/module.h>
 
-
-#define CONFIG_MTK_TIMER_AEE_DUMP
-
-#ifdef CONFIG_MTK_TIMER_AEE_DUMP
-#ifdef CONFIG_MTK_RAM_CONSOLE
-#include <mt-plat/mtk_ram_console.h>
-
-static char gpt_clkevt_aee_dump_buf[128];
-#endif
-#endif
-
 #define GPT_IRQ_EN_REG		0x00
 #define GPT_IRQ_STA_REG         0x04
 
@@ -90,79 +79,6 @@ static inline struct mtk_clock_event_device *to_mtk_clk(
 				struct clock_event_device *c)
 {
 	return container_of(c, struct mtk_clock_event_device, dev);
-}
-
-#if defined(CONFIG_MTK_TIMER_AEE_DUMP)
-static uint64_t gpt_clkevt_last_interrupt_time;
-static uint64_t gpt_clkevt_last_setting_next_event_time;
-#endif
-
-#if defined(CONFIG_MTK_RAM_CONSOLE) && defined(CONFIG_MTK_TIMER_AEE_DUMP)
-static void gpt_aeedata_save(const char *str, uint64_t data)
-{
-	int cnt = 0;
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-
-	cnt = snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		str,
-		data);
-	if ((cnt < 0) || (cnt >= sizeof(gpt_clkevt_aee_dump_buf)))
-		strncpy(gpt_clkevt_aee_dump_buf, "snprintf : unknown err",
-				sizeof(gpt_clkevt_aee_dump_buf));
-
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-}
-#endif
-
-void mt_gpt_clkevt_aee_dump(void)
-{
-#if defined(CONFIG_MTK_RAM_CONSOLE) && defined(CONFIG_MTK_TIMER_AEE_DUMP)
-	/*
-	 * Notice: printk cannot be used during AEE flow to avoid lock issues.
-	 */
-	struct clock_event_device dev = gpt_devs->dev;
-
-	/* last interrupt time */
-	gpt_aeedata_save("[GPT] last interrupt time: %llu\n",
-		gpt_clkevt_last_interrupt_time);
-
-	/* last time of setting next event */
-	gpt_aeedata_save("[GPT] last setting next event time: %llu\n",
-		gpt_clkevt_last_setting_next_event_time);
-
-	/* global gpt status */
-	gpt_aeedata_save("[GPT] IRQEN: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + GPT_IRQ_EN_REG));
-
-	gpt_aeedata_save("[GPT] IRQSTA: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + GPT_IRQ_STA_REG));
-
-	/* gpt1 status */
-	gpt_aeedata_save("[GPT1] CON: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + TIMER_CTRL_REG(GPT_CLK_EVT)));
-
-	gpt_aeedata_save("[GPT1] CLK: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + TIMER_CLK_REG(GPT_CLK_EVT)));
-
-	gpt_aeedata_save("[GPT1] CNT: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + TIMER_CNT_REG(GPT_CLK_EVT)));
-
-	gpt_aeedata_save("[GPT1] CMP: 0x%x\n",
-		__raw_readl(gpt_devs->gpt_base + TIMER_CMP_REG(GPT_CLK_EVT)));
-
-	gpt_aeedata_save("[GPT1] irq affinity: %d\n", dev.irq_affinity_on);
-
-	/*
-	 * TODO: dump apxgpt irq status
-	 *
-	 * Since printk cannot be used during AEE flow, we may need to
-	 * change printk way in mt_irq_dump_status().
-	 */
-
-	/* mt_irq_dump_status(xgpt_timers.tmr_irq); */
-
-#endif
 }
 
 static void mtk_clkevt_time_stop(struct mtk_clock_event_device *evt,
@@ -248,18 +164,12 @@ static int mtk_clkevt_next_event(unsigned long event,
 	mtk_clkevt_time_stop(evt, GPT_CLK_EVT);
 	mtk_clkevt_time_setup(evt, event, GPT_CLK_EVT);
 	mtk_clkevt_time_start(evt, false, GPT_CLK_EVT);
-#if defined(CONFIG_MTK_TIMER_AEE_DUMP)
-	gpt_clkevt_last_setting_next_event_time = sched_clock();
-#endif
 	return 0;
 }
 
 static irqreturn_t mtk_timer_interrupt(int irq, void *dev_id)
 {
 	struct mtk_clock_event_device *evt = dev_id;
-#if defined(CONFIG_MTK_TIMER_AEE_DUMP)
-	gpt_clkevt_last_interrupt_time = sched_clock();
-#endif
 
 	/* Acknowledge timer0 irq */
 	writel(GPT_IRQ_ACK(GPT_CLK_EVT), evt->gpt_base + GPT_IRQ_ACK_REG);

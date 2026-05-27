@@ -33,7 +33,6 @@
 #include <mt-plat/mtk_gpt.h>
 #include <mt-plat/sync_write.h>
 
-#include <linux/irqchip/mtk-gic-extend.h> /* for aee dump */
 #include <linux/sched.h> /* for aee dump */
 
 #ifndef cycle_t
@@ -50,39 +49,7 @@ typedef u64 cycle_t;
 
 /* #define CONFIG_MTK_TIMER_BC_IRQ_FORCE_CPU0 */
 
-/*
- * CONFIG_MTK_TIMER_DEBUG:
- *
- * Enable debugging mechanism.
- */
-
-/* #define CONFIG_MTK_TIMER_DEBUG */
-
-/*
- * CONFIG_MTK_TIMER_AEE_DUMP:
- *
- * Enable dump during debugging flow, for example, HWT.
- * The debugging information will be collected to DB.
- */
-#define CONFIG_MTK_TIMER_AEE_DUMP
-
 #ifdef CONFIG_MTK_TIMER_APXGPT
-#ifdef CONFIG_MTK_TIMER_AEE_DUMP
-#ifdef CONFIG_MTK_RAM_CONSOLE
-#include <mt-plat/mtk_ram_console.h>
-
-static char     gpt_clkevt_aee_dump_buf[128];
-static uint64_t gpt_time_clkevt_handler_entry;
-static uint64_t gpt_time_clkevt_handler_exit;
-static uint64_t gpt_time_clkevt_set_next_event_entry;
-static uint64_t gpt_time_clkevt_set_next_event_exit;
-static uint64_t gpt_time_int_handler_entry;
-static uint64_t gpt_time_int_handler_exit;
-
-#define _MTK_TIMER_DBG_AEE_DUMP
-
-#endif
-#endif
 #endif
 
 /*
@@ -292,108 +259,6 @@ static struct irqaction gpt_irq = {
 	.dev_id = &gpt_clockevent,
 };
 
-void mtk_timer_clkevt_aee_dump(void)
-{
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-
-	/*
-	 * Notice: print function cannot be used during AEE flow
-	 * to avoid lock issues.
-	 */
-
-	struct mt_gpt_device *dev = id_to_dev(GPT_CLKEVT_ID);
-
-	/* interrupt time */
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] int handler entry: %llu\n", gpt_time_int_handler_entry);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] int handler exit: %llu\n", gpt_time_int_handler_exit);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	/* clkevt handler time */
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] clkevt handler entry: %llu\n",
-		gpt_time_clkevt_handler_entry);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] clkevt handler exit: %llu\n",
-		gpt_time_clkevt_handler_exit);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	/* set next event */
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] set next event entry: %llu\n",
-		gpt_time_clkevt_set_next_event_entry);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] set next event exit: %llu\n",
-		gpt_time_clkevt_set_next_event_exit);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	/* global gpt status */
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] IRQEN: 0x%x\n", __raw_readl(GPT_IRQEN));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT] IRQSTA: 0x%x\n", __raw_readl(GPT_IRQSTA));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	/* gpt1 status */
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT1] CON: 0x%x\n", __raw_readl(dev->base_addr + GPT_CON));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT1] CLK: 0x%x\n", __raw_readl(dev->base_addr + GPT_CLK));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT1] CNT: 0x%x\n", __raw_readl(dev->base_addr + GPT_CNT));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT1] CMP: 0x%x\n", __raw_readl(dev->base_addr + GPT_CMP));
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	memset(gpt_clkevt_aee_dump_buf, 0, sizeof(gpt_clkevt_aee_dump_buf));
-	snprintf(gpt_clkevt_aee_dump_buf, sizeof(gpt_clkevt_aee_dump_buf),
-		"[GPT1] irq affinity: %d\n", gpt_clockevent.irq_affinity_on);
-	aee_sram_fiq_log(gpt_clkevt_aee_dump_buf);
-
-	/*
-	 * TODO: dump apxgpt irq status
-	 *
-	 * Since print function cannot be used during AEE flow, we may need to
-	 * change print way in mt_irq_dump_status().
-	 */
-
-	/* mt_irq_dump_status(gpt_timers.tmr_irq); */
-
-#endif
-}
-
 static inline unsigned int gpt_get_and_ack_irq(void)
 {
 	unsigned int id;
@@ -424,10 +289,6 @@ static irqreturn_t gpt_handler(int irq, void *dev_id)
 	unsigned int id;
 	struct mt_gpt_device *dev;
 
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_int_handler_entry = sched_clock();
-#endif
-
 	id = gpt_get_and_ack_irq();
 	dev = id_to_dev(id);
 
@@ -438,10 +299,6 @@ static irqreturn_t gpt_handler(int irq, void *dev_id)
 			handlers[id]((unsigned long)dev_id);
 	} else
 		pr_info("GPT id is %d\n", id);
-
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_int_handler_exit = sched_clock();
-#endif
 
 	return IRQ_HANDLED;
 }
@@ -587,10 +444,6 @@ static int mt_gpt_clkevt_next_event(unsigned long cycles,
 {
 	struct mt_gpt_device *dev = id_to_dev(GPT_CLKEVT_ID);
 
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_clkevt_set_next_event_entry = sched_clock();
-#endif
-
 	/*
 	 * disable irq first because we do not expect interrupt is triggered
 	 * by old compare value.
@@ -647,10 +500,6 @@ static int mt_gpt_clkevt_next_event(unsigned long cycles,
 		GPT_CLK_DIV_1 & GPT_CLKDIV_MASK);
 
 	__gpt_start(dev);
-
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_clkevt_set_next_event_exit = sched_clock();
-#endif
 
 	return 0;
 }
@@ -721,43 +570,8 @@ static void clkevt_handler(unsigned long data)
 {
 	struct clock_event_device *evt = (struct clock_event_device *)data;
 
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_clkevt_handler_entry = sched_clock();
-#endif
-
-#if defined(CONFIG_MTK_TIMER_DEBUG) && \
-		!defined(CONFIG_MTK_TIMER_BC_IRQ_FORCE_CPU0)
-	int cpu;
-	int err = 0;
-
-	cpu = mt_irq_dump_cpu(evt->irq);
-
-	if (cpu < 0) {
-		pr_info("[mt_gpt] invalid irq query! ret %d\n", cpu);
-		err = 1;
-	} else {
-		if (cpu != smp_processor_id()) {
-			pr_info("[mt_gpt] wrong irq! irq_cpu %d, cur_cpu %d\n",
-				cpu, smp_processor_id());
-			err = 1;
-		}
-
-		if (cpu != evt->irq_affinity_on) {
-			pr_info("[mt_gpt] wrong affinity! irq_cpu %d, affinity %d\n",
-				cpu, evt->irq_affinity_on);
-			err = 1;
-		}
-	}
-
-	if (!err)
-		mt_irq_dump_status(evt->irq);
-#endif
-
 	evt->event_handler(evt);
 
-#ifdef _MTK_TIMER_DBG_AEE_DUMP
-	gpt_time_clkevt_handler_exit = sched_clock();
-#endif
 }
 
 static inline void setup_clksrc(u32 freq)
