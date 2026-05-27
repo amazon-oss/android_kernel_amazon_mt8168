@@ -8,9 +8,6 @@ subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/usb_boost
 subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include
 ccflags-y				+= -I$(srctree)/drivers/usb/gadget/udc
 ccflags-y				+= -I$(srctree)/drivers/usb/gadget/function
-ifdef CONFIG_MTPROF
-ccflags-y += -Idrivers/misc/mediatek/mtprof/
-endif
 
 obj-$(CONFIG_USB_LIBCOMPOSITE)	+= libcomposite.o
 libcomposite-y			:= usbstring.o config.o epautoconf.o
