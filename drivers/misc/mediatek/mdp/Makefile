@@ -119,10 +119,6 @@ obj-$(CONFIG_MTK_CMDQ_MBOX_EXT) += cmdq_helper_ext.o
 obj-y += mdp_ioctl_ex.o
 obj-y += mdp_m4u.o
 
-ifeq ($(strip $(CONFIG_MMPROFILE)),y)
-obj-$(CONFIG_MTK_CMDQ_MBOX_EXT) += cmdq_mmp.o
-endif
-
 ifeq ($(platformdir_exists), y)
 obj-$(CONFIG_MTK_CMDQ_MBOX_EXT) += $(subst ",,$(MTK_PLATFORM))/
 endif

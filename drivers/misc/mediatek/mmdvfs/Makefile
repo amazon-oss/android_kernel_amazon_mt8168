@@ -73,13 +73,6 @@ ccflags-y += -DQOS_BOUND_DETECT
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/qos/$(MTK_PLATFORM)/
 endif
 
-ifeq ($(CONFIG_MMPROFILE),y)
-ifeq (true, $(SUPPORT_MMP))
-ccflags-y += -I$(srctree)/drivers/misc/mediatek/mmp/
-ccflags-y += -DMMDVFS_MMP
-endif
-endif
-
 ifeq ($(CONFIG_MTK_DRAMC),y)
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/dramc/$(MTK_PLATFORM)/
 ccflags-y += -DUSE_MTK_DRAMC
