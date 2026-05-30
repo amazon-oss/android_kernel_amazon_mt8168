@@ -125,12 +125,6 @@ struct cmdq_buf_dump {
 	u32			pa_offset; /* pa_curr - pa_base */
 };
 
-#if IS_ENABLED(CONFIG_MMPROFILE)
-#include "../misc/mediatek/mmp/mmprofile.h"
-
-#define MMP_THD(t, c)	((t)->idx | ((c)->hwid << 5))
-#endif
-
 #define mmp_event unsigned int
 struct cmdq_mmp_event {
 	mmp_event cmdq;
@@ -203,25 +197,6 @@ static void cmdq_init(struct cmdq *cmdq)
 
 static inline void cmdq_mmp_init(void)
 {
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_enable(1);
-	if (cmdq_mmp.cmdq) {
-		mmprofile_start(1);
-		return;
-	}
-
-	cmdq_mmp.cmdq = mmprofile_register_event(MMP_ROOT_EVENT, "CMDQ");
-	cmdq_mmp.cmdq_irq = mmprofile_register_event(cmdq_mmp.cmdq, "cmdq_irq");
-	cmdq_mmp.loop_irq = mmprofile_register_event(cmdq_mmp.cmdq, "loop_irq");
-	cmdq_mmp.thread_en =
-		mmprofile_register_event(cmdq_mmp.cmdq, "thread_en");
-	cmdq_mmp.thread_suspend =
-		mmprofile_register_event(cmdq_mmp.cmdq, "thread_suspend");
-	cmdq_mmp.submit = mmprofile_register_event(cmdq_mmp.cmdq, "submit");
-	cmdq_mmp.wait = mmprofile_register_event(cmdq_mmp.cmdq, "wait");
-	cmdq_mmp.warning = mmprofile_register_event(cmdq_mmp.cmdq, "warning");
-	mmprofile_start(1);
-#endif
 }
 
 static void cmdq_lock_wake_lock(struct cmdq *cmdq, bool lock)
@@ -367,10 +342,6 @@ static int cmdq_thread_suspend(struct cmdq *cmdq, struct cmdq_thread *thread)
 {
 	u32 status;
 
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.thread_suspend, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), CMDQ_THR_SUSPEND);
-#endif
 	writel(CMDQ_THR_SUSPEND, thread->base + CMDQ_THR_SUSPEND_TASK);
 
 	/* If already disabled, treat as suspended successful. */
@@ -389,16 +360,7 @@ static int cmdq_thread_suspend(struct cmdq *cmdq, struct cmdq_thread *thread)
 
 static void cmdq_thread_resume(struct cmdq_thread *thread)
 {
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	struct cmdq *cmdq = container_of(
-		thread->chan->mbox, typeof(*cmdq), mbox);
-#endif
-
 	writel(CMDQ_THR_RESUME, thread->base + CMDQ_THR_SUSPEND_TASK);
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.thread_suspend, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), CMDQ_THR_RESUME);
-#endif
 }
 
 int cmdq_thread_reset(struct cmdq *cmdq, struct cmdq_thread *thread)
@@ -441,18 +403,10 @@ static void cmdq_thread_err_reset(struct cmdq *cmdq, struct cmdq_thread *thread,
 	writel(thd_pri, thread->base + CMDQ_THR_CFG);
 	writel(CMDQ_THR_IRQ_EN, thread->base + CMDQ_THR_IRQ_ENABLE);
 	writel(CMDQ_THR_ENABLED, thread->base + CMDQ_THR_ENABLE_TASK);
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.thread_en, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), CMDQ_THR_ENABLED);
-#endif
 }
 
 static void cmdq_thread_disable(struct cmdq *cmdq, struct cmdq_thread *thread)
 {
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.thread_en, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), CMDQ_THR_DISABLED);
-#endif
 	cmdq_thread_reset(cmdq, thread);
 	writel(CMDQ_THR_DISABLED, thread->base + CMDQ_THR_ENABLE_TASK);
 #if IS_ENABLED(CONFIG_MACH_MT6873) || IS_ENABLED(CONFIG_MACH_MT6853)
@@ -646,11 +600,6 @@ static void cmdq_task_exec(struct cmdq_pkt *pkt, struct cmdq_thread *thread)
 	}
 	pkt->task_alloc = true;
 
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.submit, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), (unsigned long)pkt);
-#endif
-
 	task->cmdq = cmdq;
 	INIT_LIST_HEAD(&task->list_entry);
 	task->pa_base = dma_handle;
@@ -686,10 +635,6 @@ static void cmdq_task_exec(struct cmdq_pkt *pkt, struct cmdq_thread *thread)
 		cmdq_thread_set_pc(thread, task->pa_base);
 		writel(CMDQ_THR_IRQ_EN, thread->base + CMDQ_THR_IRQ_ENABLE);
 		writel(CMDQ_THR_ENABLED, thread->base + CMDQ_THR_ENABLE_TASK);
-#if IS_ENABLED(CONFIG_MMPROFILE)
-		mmprofile_log_ex(cmdq_mmp.thread_en, MMPROFILE_FLAG_PULSE,
-			MMP_THD(thread, cmdq), CMDQ_THR_ENABLED);
-#endif
 
 		cmdq_log("set pc:0x%08x end:0x%08x pkt:0x%p",
 			(u32)task->pa_base,
@@ -853,11 +798,6 @@ static void cmdq_thread_irq_handler(struct cmdq *cmdq,
 		task->pkt->rec_irq = sched_clock();
 #endif
 
-#if IS_ENABLED(CONFIG_MMPROFILE)
-		mmprofile_log_ex(cmdq_mmp.loop_irq, MMPROFILE_FLAG_PULSE,
-			MMP_THD(thread, cmdq), (unsigned long)task->pkt);
-#endif
-
 		return;
 	}
 
@@ -866,11 +806,6 @@ static void cmdq_thread_irq_handler(struct cmdq *cmdq,
 			thread->idx, task ? task->pkt : NULL);
 		return;
 	}
-
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.cmdq_irq, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), task ? (unsigned long)task->pkt : 0);
-#endif
 
 	list_for_each_entry_safe(task, tmp, &thread->task_busy_list,
 				 list_entry) {
@@ -1057,12 +992,6 @@ static void cmdq_thread_handle_timeout_work(struct work_struct *work_item)
 		cmdq_task_exec_done(task, 0);
 		kfree(task);
 	}
-
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	mmprofile_log_ex(cmdq_mmp.warning, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq),
-		timeout_task ? (unsigned long)timeout_task : 0);
-#endif
 
 	if (timeout_task) {
 		thread->dirty = true;
@@ -2247,17 +2176,5 @@ unsigned long cmdq_get_tracing_mark(void)
 
 	return tracing_mark_write_addr;
 }
-
-#if IS_ENABLED(CONFIG_MMPROFILE)
-void cmdq_mmp_wait(struct mbox_chan *chan, void *pkt)
-{
-	struct cmdq_thread *thread = chan->con_priv;
-	struct cmdq *cmdq = container_of(chan->mbox, typeof(*cmdq), mbox);
-
-	mmprofile_log_ex(cmdq_mmp.wait, MMPROFILE_FLAG_PULSE,
-		MMP_THD(thread, cmdq), (unsigned long)pkt);
-}
-EXPORT_SYMBOL(cmdq_mmp_wait);
-#endif
 
 arch_initcall(cmdq_drv_init);

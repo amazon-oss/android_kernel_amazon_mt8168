@@ -31,9 +31,6 @@
 #ifdef CMDQ_SECURE_PATH_SUPPORT
 #include "cmdq_sec.h"
 #endif
-#if IS_ENABLED(CONFIG_MMPROFILE)
-#include "cmdq_mmp.h"
-#endif
 
 #define CMDQ_GET_COOKIE_CNT(thread) \
 	(CMDQ_REG_GET32(CMDQ_THR_EXEC_CNT(thread)) & CMDQ_MAX_COOKIE_VALUE)
@@ -5443,9 +5440,6 @@ void cmdq_core_initialize(void)
 	/* Initialize MET for statistics */
 	/* note that we don't need to uninit it. */
 	CMDQ_PROF_INIT();
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	cmdq_mmp_init();
-#endif
 #ifdef CMDQ_SECURE_PATH_SUPPORT
 	/* Initialize secure path context */
 	cmdqSecInitialize();

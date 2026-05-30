@@ -8,9 +8,6 @@
 #include "cmdq_record.h"
 #include "cmdq_reg.h"
 #include "cmdq_sec.h"
-#if IS_ENABLED(CONFIG_MMPROFILE)
-#include "cmdq_mmp.h"
-#endif
 #ifdef CMDQ_COMMON_ENG_SUPPORT
 #include "cmdq_engine_common.h"
 #else

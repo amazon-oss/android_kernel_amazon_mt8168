@@ -120,10 +120,6 @@ ifneq ($(strip $(CONFIG_KASAN)),y)
 obj-y += cmdq_test.o
 endif
 
-ifeq ($(strip $(CONFIG_MMPROFILE)),y)
-obj-y += cmdq_mmp.o
-endif
-
 ifeq ($(platformdir_exists), y)
 obj-y += $(subst ",,$(MTK_PLATFORM))/
 endif

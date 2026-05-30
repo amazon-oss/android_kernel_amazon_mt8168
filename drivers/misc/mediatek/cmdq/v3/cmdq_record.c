@@ -10,9 +10,6 @@
 #include "cmdq_virtual.h"
 #include "cmdq_helper_ext.h"
 #include "cmdq_device.h"
-#if IS_ENABLED(CONFIG_MMPROFILE)
-#include "cmdq_mmp.h"
-#endif
 #include "cmdq_sec.h"
 
 #ifdef CMDQ_SECURE_PATH_SUPPORT

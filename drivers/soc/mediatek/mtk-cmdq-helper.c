@@ -1791,10 +1791,6 @@ static int cmdq_pkt_wait_complete_loop(struct cmdq_pkt *pkt)
 	u32 timeout_ms = cmdq_mbox_get_thread_timeout((void *)client->chan);
 	bool skip = false;
 
-#if IS_ENABLED(CONFIG_MMPROFILE)
-	cmdq_mmp_wait(client->chan, pkt);
-#endif
-
 	/* make sure gce won't turn off during dump */
 	cmdq_mbox_enable(client->chan);
 
