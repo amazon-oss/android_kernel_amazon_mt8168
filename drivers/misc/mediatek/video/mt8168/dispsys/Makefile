@@ -93,10 +93,6 @@ obj-y += ddp_met.o
 
 obj-y += display_recorder.o
 
-ifeq ($(CONFIG_MMPROFILE),y)
-ccflags-y += -DDEFAULT_MMP_ENABLE
-endif
-
 ifeq ($(MTK_MIRAVISION_SUPPORT), yes)
     ccflags-y += -DCONFIG_FOR_SOURCE_PQ
 endif
