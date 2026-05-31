@@ -13,27 +13,7 @@
 #ifndef _LINUX_SCHED_SCHED_H
 #define _LINUX_SCHED_SCHED_H
 
-#ifdef CONFIG_MTK_SCHED_TRACE
-#ifdef CONFIG_MTK_SCHED_DEBUG
-#define mt_sched_printf(event, x...) \
-do { \
-	char strings[128] = "";  \
-	snprintf(strings, sizeof(strings)-1, x); \
-	pr_debug(x); \
-	trace_##event(strings); \
-} while (0)
-#else
-#define mt_sched_printf(event, x...) \
-do { \
-	char strings[128] = "";  \
-	snprintf(strings, sizeof(strings)-1, x); \
-	trace_##event(strings); \
-} while (0)
-
-#endif
-#else
 #define mt_sched_printf(event, x...) do {} while (0)
-#endif
 
 #define tsk_cpus_allowed(tsk) (&(tsk)->cpus_allowed)
 

@@ -20,25 +20,6 @@ config MTK_SCHED_INTEROP
 	   that is, one CPU has more than 2 tasks, however, one CPU is IDLE
 	   We make RT & CFS to check each other and make load more balance.
 
-config MTK_SCHED_TRACE
-	bool "mtk scheduling trace, output mtk schedule trace into FTRACE"
-	default n
-	help
-	  MTK scheduling trace, output schedule trace into FTRACE
-	  the ftrace api for scheduling is mt_sched_printf and
-	  used for scheduling module to output info to ftrace
-	  Say Y to enable mtk scheduling trace
-
-config MTK_SCHED_DEBUG
-	bool "mtk scheduling log, also output schedule log into Kernel log"
-	depends on MTK_SCHED_TRACE
-	default n
-	help
-	  MTK scheduling log, add scheduling log into Kernel log.
-	  Including print scheduler debug information at KE and print
-	  load balance information at kernel log.
-	  Say no if not sure.
-
 endmenu
 menu "MTK Energy Aware Scheduler Plus"
 config MTK_SCHED_EAS_POWER_SUPPORT

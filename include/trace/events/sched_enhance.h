@@ -10,23 +10,6 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
  */
-#ifdef CONFIG_MTK_SCHED_TRACE
-#define sched_trace(event) \
-TRACE_EVENT(event,                      \
-	TP_PROTO(char *strings),                    \
-	TP_ARGS(strings),                           \
-	TP_STRUCT__entry(                           \
-		__array(char,  strings, 128)        \
-	),                                          \
-	TP_fast_assign(                             \
-		memcpy(__entry->strings, strings, 128); \
-	),                                          \
-	TP_printk("%s", __entry->strings))
-
-sched_trace(sched_eas_energy_calc);
-sched_trace(sched_log);
-
-#endif
 /*
  * MT: Tracepoint for system overutilized indicator
  */
