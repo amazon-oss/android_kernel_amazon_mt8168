@@ -78,12 +78,6 @@
  *******************************************************************************
  */
 #include "gl_typedef.h"
-#ifdef CONFIG_AMZN_METRICS_LOG
-#include <linux/amzn_metricslog.h>
-#endif
-#ifdef CONFIG_AMAZON_METRICS_LOG
-#include <linux/metricslog.h>
-#endif
 
 extern uint8_t aucDebugModule[];
 extern uint32_t au4LogLevel[];

@@ -392,11 +392,6 @@ void aisFsmRunEventJoinComplete(IN struct ADAPTER
 enum ENUM_AIS_STATE aisFsmJoinCompleteAction(
 	IN struct ADAPTER *prAdapter, IN struct MSG_HDR *prMsgHdr);
 
-#if defined(CONFIG_AMAZON_METRICS_LOG) || defined(CONFIG_AMZN_METRICS_LOG)
-void aisNotifyAutoReconnectMetic(IN struct BSS_INFO *prAisBssInfo,
-	IN struct STA_RECORD *prStaRec, uint8_t bConnect);
-#endif
-
 void aisFsmRunEventFoundIBSSPeer(IN struct ADAPTER
 				 *prAdapter, IN struct MSG_HDR *prMsgHdr);
 
