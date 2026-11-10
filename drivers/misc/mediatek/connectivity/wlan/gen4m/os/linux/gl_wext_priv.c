@@ -302,7 +302,6 @@
 #define CMD_WIFI_ON_TIME_STATISTICS "wifi_on_time_statistics"
 #if CFG_SUPPORT_ANTSWAP_MONITOR
 #define CMD_ANT_SWITCH_INTERVAL  "antenna_switch_scenario"
-#define CMD_GET_ANT_SWITCH_METRICS  "get_fw_ant_switch_metrics"
 #endif
 
 #define CMD_GET_1XTX_STATUS     "GET_1XTX_STATUS"
@@ -14269,66 +14268,6 @@ static int priv_driver_set_ant_swap_interval(IN struct net_device *prNetDev, IN 
 	return WLAN_STATUS_SUCCESS;
 }
 
-static int priv_driver_get_antswap_metrics(IN struct net_device *prNetDev,
-				 IN char *pcCommand, IN int i4TotalLen)
-{
-	struct GLUE_INFO *prGlueInfo = NULL;
-	uint32_t u4BufLen = 0;
-	int32_t i4BytesWritten = 0;
-	int32_t i4Argc = 0;
-	int8_t *apcArgv[WLAN_CFG_ARGV_MAX] = { 0 };
-	struct PARAM_ANTSWITCH_INFO rAntSwitchInfo;
-	uint32_t u4Offset = 0;
-	uint8_t i;
-	uint8_t j;
-	int ret = -1;
-
-	ASSERT(prNetDev);
-
-	prGlueInfo = *((struct GLUE_INFO **) netdev_priv(prNetDev));
-
-	if (GLUE_CHK_PR2(prNetDev, pcCommand) == FALSE)
-		return -1;
-
-	DBGLOG(REQ, LOUD, "command is %s\n", pcCommand);
-	wlanCfgParseArgument(pcCommand, &i4Argc, apcArgv);
-	DBGLOG(REQ, LOUD, "argc is %i\n", i4Argc);
-
-	kalMemZero(&rAntSwitchInfo, sizeof(struct PARAM_ANTSWITCH_INFO));
-	if (kalIoctl(prGlueInfo, wlanoidQueryAntSwitchData, &rAntSwitchInfo,
-		sizeof(struct PARAM_ANTSWITCH_INFO),
-		FALSE, TRUE, TRUE, &u4BufLen) == WLAN_STATUS_SUCCESS) {
-		u4Offset += snprintf(pcCommand + u4Offset, i4TotalLen - u4Offset, "\n");
-		for (i = 0; i < 5; i++) {
-			for (j = 0; j < 16; j++) {
-				if (rAntSwitchInfo.rAntSwitchInfoData[i].u4Data[j] != 0) {
-					ret = 1;
-					break;
-				}
-			}
-			if (ret != 1)
-				continue;
-			u4Offset += snprintf(pcCommand + u4Offset, i4TotalLen - u4Offset,
-					"KEY_%d:", i);
-			for (j = 0; j < 16; j++) {
-				u4Offset += snprintf(pcCommand + u4Offset, i4TotalLen - u4Offset,
-						"%d ", rAntSwitchInfo.rAntSwitchInfoData[i].u4Data[j]);
-			}
-			u4Offset += snprintf(pcCommand + u4Offset, i4TotalLen - u4Offset, "\n");
-			ret = 0;
-		}
-		i4BytesWritten = (int32_t)u4Offset;
-
-		return i4BytesWritten;
-	}
-	else {
-		u4Offset += snprintf(pcCommand + u4Offset, i4TotalLen - u4Offset, "get_fw_metrics fail\n");
-		DBGLOG(REQ, WARN, "antenna switch get metrics fail\n");
-		i4BytesWritten = (int32_t)u4Offset;
-		return i4BytesWritten;
-	}
-}
-
 #endif
 
 typedef int(*PRIV_CMD_FUNCTION) (
@@ -14474,7 +14413,6 @@ struct PRIV_CMD_HANDLER priv_cmd_handlers[] = {
 	{CMD_WIFI_ON_TIME_STATISTICS, priv_driver_wifi_on_time_statistics},
 #if CFG_SUPPORT_ANTSWAP_MONITOR
 	{CMD_ANT_SWITCH_INTERVAL, priv_driver_set_ant_swap_interval},
-	{CMD_GET_ANT_SWITCH_METRICS, priv_driver_get_antswap_metrics},
 	{CMD_GET_1XTX_STATUS, priv_driver_get_1xtx_status},
 	{CMD_TEST_1XTX_STATUS, priv_driver_test_1xtx_status},
 #endif

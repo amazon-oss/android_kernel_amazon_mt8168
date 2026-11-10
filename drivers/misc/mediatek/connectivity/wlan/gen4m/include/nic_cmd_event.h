@@ -561,7 +561,6 @@ enum ENUM_CMD_ID {
 #endif
 #if CFG_SUPPORT_ANTSWAP_MONITOR
 	CMD_ID_SET_ANTENNA_SWITCH_TIMER = 0xB2,
-	CMD_ID_GET_ANTENNA_SWITCH_DATA = 0xB3,
 #endif
 
 	CMD_ID_WFC_KEEP_ALIVE = 0xA0,	/* 0xa0(Set) */
@@ -3707,20 +3706,6 @@ struct EVENT_OPMODE_CHANGE {
 	uint8_t  aucPadding2[63];
 };
 
-#if CFG_SUPPORT_ANTSWAP_MONITOR
-struct SWAP_DATA_FW
-{
-	uint8_t ucKey;
-	uint32_t u4Data[16];
-};
-
-struct EVENT_ANT_SWAP_INDICATE
-{
-	struct  SWAP_DATA_FW rAntSwapInfo[5];
-	uint8_t ucIdex;
-};
-#endif
-
 #if CFG_SUPPORT_FW_ACTIVE_TIME_STATISTICS
 struct EVENT_FW_ACTIVE_TIME_STATISTICS {
 	uint32_t u4TimeDuringScreenOn; /*unit ms*/
@@ -4037,11 +4022,6 @@ void nicOidCmdTimeoutSetAddKey(IN struct ADAPTER *prAdapter,
 void nicCmdEventReportMisc(IN struct ADAPTER *prAdapter,
 			   IN struct CMD_INFO *prCmdInfo,
 			   IN uint8_t *pucEventBuf);
-#endif
-
-#if CFG_SUPPORT_ANTSWAP_MONITOR
-void nicCmdEventQueryAntSwapMetrics(IN struct ADAPTER *prAdapter,
-	IN struct CMD_INFO *prCmdInfo, IN uint8_t *pucEventBuf);
 #endif
 
 #if CFG_SUPPORT_FW_ACTIVE_TIME_STATISTICS

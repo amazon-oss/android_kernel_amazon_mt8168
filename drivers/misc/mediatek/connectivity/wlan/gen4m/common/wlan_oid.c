@@ -16600,36 +16600,6 @@ wlanoidSetAntennaSwitchScenario(IN struct ADAPTER *prAdapter,
 	return rWlanStatus;
 }
 
-uint32_t
-wlanoidQueryAntSwitchData(IN struct ADAPTER *prAdapter,
-		 IN void *pvQueryBuffer,
-		 IN uint32_t u4QueryBufferLen,
-		 OUT uint32_t *pu4QueryInfoLen)
-{
-	struct PARAM_ANTSWITCH_INFO *prAntSwitchInfo;
-
-	DEBUGFUNC("wlanoidQueryRssi");
-
-	ASSERT(prAdapter);
-	if (u4QueryBufferLen)
-		ASSERT(pvQueryBuffer);
-	ASSERT(pu4QueryInfoLen);
-
-	*pu4QueryInfoLen = sizeof(struct PARAM_ANTSWITCH_INFO);
-	prAntSwitchInfo = (struct PARAM_ANTSWITCH_INFO *)pvQueryBuffer;
-	DBGLOG(RSN, TRACE, "index = %d\n", prAntSwitchInfo->ucIdex);
-
-	return wlanSendSetQueryCmd(prAdapter,
-				   CMD_ID_GET_ANTENNA_SWITCH_DATA,
-				   FALSE,
-				   TRUE,
-				   TRUE,
-				   nicCmdEventQueryAntSwapMetrics,
-				   nicOidCmdTimeoutCommon,
-				   sizeof(struct PARAM_ANTSWITCH_INFO),
-				   (uint8_t *)prAntSwitchInfo,
-				   pvQueryBuffer, u4QueryBufferLen);
-}
 #endif
 
 #if CFG_SUPPORT_RSSI_STATISTICS
