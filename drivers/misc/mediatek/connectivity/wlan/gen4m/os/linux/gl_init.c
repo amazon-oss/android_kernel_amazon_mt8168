@@ -106,7 +106,7 @@ struct wireless_dev *gprWdev;
 struct pm_qos_request wifibw_qos_request;
 
 /* fos_change begin */
-#ifdef CONFIG_IDME
+#ifdef CONFIG_AMZN_IDME
 #define IDME_OF_MAC_ADDR	"/idme/mac_addr"
 #define IDME_OF_WIFI_MFG	"/idme/wifi_mfg"
 #define IDME_OF_BOARD_ID	"/idme/board_id"
@@ -3383,7 +3383,7 @@ static void consys_log_event_notification(int cmd, int value)
 #endif
 
 /* fos_change begin */
-#ifdef CONFIG_IDME
+#ifdef CONFIG_AMZN_IDME
 static struct WIFI_CFG_PARAM_STRUCT idme_wifi_mfg;
 
 static void wlanCopyIdmeWifiMfg(OUT struct REG_INFO *prRegInfo)
@@ -3610,7 +3610,7 @@ void wlanOnPreAdapterStart(struct GLUE_INFO *prGlueInfo,
 		prGlueInfo->fgNvramAvailable = g_fgNvramAvailable;
 		kalMemSet(*pprRegInfo, 0, sizeof(grRegInfo));
 /* fos_change begin */
-#ifdef CONFIG_IDME
+#ifdef CONFIG_AMZN_IDME
 		if (idme_get_wifi_mfg() == 0) { /* read idme OK */
 			 /* copy idme Wifi data to prRegInfo */
 			wlanCopyIdmeWifiMfg(prGlueInfo->prRegInfo);
@@ -3622,7 +3622,7 @@ void wlanOnPreAdapterStart(struct GLUE_INFO *prGlueInfo,
 		}
 
 /* fos_change begin */
-#ifdef CONFIG_IDME
+#ifdef CONFIG_AMZN_IDME
 		idme_get_mac_addr(prGlueInfo->prRegInfo);
 		idme_get_board_id();
 #endif /* fos_change end */
