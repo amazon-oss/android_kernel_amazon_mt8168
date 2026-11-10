@@ -4136,7 +4136,7 @@ u_int8_t kalRetrieveNetworkAddress(IN struct GLUE_INFO *prGlueInfo,
 	ASSERT(prGlueInfo);
 
 /* fos_change begin */
-#ifdef CONFIG_IDME
+#ifdef CONFIG_AMZN_IDME
 	COPY_MAC_ADDR(prMacAddr, &prGlueInfo->prRegInfo->aucMacAddr);
 	return TRUE;
 #else /* fos_change end */
