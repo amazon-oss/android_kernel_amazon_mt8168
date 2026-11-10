@@ -69,12 +69,6 @@
  *******************************************************************************
  */
 #include "precomp.h"
-#ifdef CONFIG_AMZN_METRICS_LOG
-#include <linux/amzn_metricslog.h>
-#endif
-#ifdef CONFIG_AMAZON_METRICS_LOG
-#include <linux/metricslog.h>
-#endif
 
 /*******************************************************************************
  *                              C O N S T A N T S
@@ -2948,59 +2942,6 @@ void aisFsmRunEventJoinComplete(IN struct ADAPTER *prAdapter,
 	cnmMemFree(prAdapter, prMsgHdr);
 }				/* end of aisFsmRunEventJoinComplete() */
 
-void aisNotifyAutoReconnectMetic(IN struct BSS_INFO *prAisBssInfo,
-	IN struct STA_RECORD *prStaRec, uint8_t bConnect)
-{
-#ifdef CONFIG_AMAZON_MINERVA_METRICS_LOG
-#define MINERVA_WIFI_GROUP_ID	"30pfp83p"
-#define MINERVA_WIFI_SCHEMA_ID	"ir04/2/03330400"
-	uint8_t key_str[2] = {'S','\0'};
-	uint8_t metadata_str[128];
-	uint16_t metadata;
-	uint8_t metadata1;
-	uint16_t metadata2;
-	int ret = -1;
-	int minerva_ret = -1;
-
-	DEBUGFUNC("aisNotifyAutoReconnectMetic()");
-	if (prAisBssInfo == NULL || prStaRec == NULL) {
-		DBGLOG(AIS, ERROR,
-			"aisNotifyAutoReconnectMetic() exception\n");
-		return;
-	}
-
-	metadata = prAisBssInfo->u2DeauthReason;
-	metadata1 = prAisBssInfo->ucPrimaryChannel;
-	metadata2 = prStaRec->u2ReasonCode;
-	kalMemSet(metadata_str, 0x00, 128);
-
-	if (bConnect == TRUE) {
-		key_str [0]= 'S';
-		ret = sprintf(metadata_str,
-			"\"metadata\"#\"%d\"$\"metadata1\"#\"%d\"", metadata, metadata1);
-	}
-	else {
-		key_str [0]= 'F';
-		ret = sprintf(metadata_str,
-			"\"metadata\"#\"%d\"$\"metadata1\"#\"%d\"$\"metadata2\"#\"%d\"",
-			metadata, metadata1, metadata2);
-	}
-	if (ret < 0) {
-		DBGLOG(AIS, ERROR,
-			"sprintf metadata_str failed, ret:%d\n", ret);
-		return;
-	}
-	minerva_ret = minerva_timer_to_vitals(ANDROID_LOG_INFO,
-					MINERVA_WIFI_GROUP_ID, MINERVA_WIFI_SCHEMA_ID,
-					"Kernel vitals", "wifiKDM", "conn-num-autoreconnects",
-					key_str, (u32)1, "count", VITALS_NORMAL, metadata_str, NULL);
-	if (minerva_ret)
-		DBGLOG(AIS, ERROR,
-			"minerva_timer_to_vitals fail: auto reconnect reason = %d %d\n",
-			metadata, minerva_ret);
-#endif
-}
-
 enum ENUM_AIS_STATE aisFsmJoinCompleteAction(IN struct ADAPTER *prAdapter,
 					     IN struct MSG_HDR *prMsgHdr)
 {
@@ -3037,7 +2978,6 @@ enum ENUM_AIS_STATE aisFsmJoinCompleteAction(IN struct ADAPTER *prAdapter,
 			GET_CURRENT_SYSTIME(&prAisBssInfo->rConnTime);
 			if (prAisBssInfo->fgDisConnReassoc == TRUE) {
 				prAisBssInfo->fgDisConnReassoc = FALSE;
-				aisNotifyAutoReconnectMetic(prAisBssInfo, prStaRec, TRUE);
 			}
 #endif
 
@@ -3336,7 +3276,6 @@ enum ENUM_AIS_STATE aisFsmJoinCompleteAction(IN struct ADAPTER *prAdapter,
 #if CFG_SUPPORT_RN
 				} else if (prAisBssInfo->fgDisConnReassoc == TRUE) {
 					eNextState = AIS_STATE_JOIN_FAILURE;
-					aisNotifyAutoReconnectMetic(prAisBssInfo, prStaRec, FALSE);
 #endif
 
 				} else if (prAisFsmInfo->rJoinReqTime != 0
