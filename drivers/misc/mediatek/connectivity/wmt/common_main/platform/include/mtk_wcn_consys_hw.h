@@ -34,13 +34,6 @@
 #include <linux/platform_device.h>
 #include <linux/pm_runtime.h>
 
-#ifdef CONFIG_AMAZON_METRICS_LOG
-#include <linux/metricslog.h>
-#endif
-#ifdef CONFIG_AMZN_METRICS_LOG
-#include <linux/amzn_metricslog.h>
-#endif
-
 #define ENABLE MTK_WCN_BOOL_TRUE
 #define DISABLE MTK_WCN_BOOL_FALSE
 
@@ -92,10 +85,6 @@
 
 #define DYNAMIC_DUMP_GROUP_NUM 5
 
-#ifdef CONFIG_AMZN_MINERVA_METRICS_LOG
-#define MINERVA_WIFI_GROUP_ID	"30pfp83p"
-#define MINERVA_WIFI_SCHEMA_ID	"anze/2/02330410"
-#endif
 /*******************************************************************************
 *                    E X T E R N A L   R E F E R E N C E S
 ********************************************************************************
