@@ -2621,14 +2621,6 @@ struct CMD_FW_SET_ANTENNA_SWITCH_SCENARIO {
 	uint8_t ucAction;
 	uint32_t u4Time; /*unit ms*/
 };
-struct ANT_SWAP_DATA {
-	uint8_t ucKey;
-	uint32_t u4Data[16];
-};
-struct PARAM_ANTSWITCH_INFO {
-	struct ANT_SWAP_DATA rAntSwitchInfoData[5];
-	uint8_t ucIdex;
-};
 
 #endif
 /*******************************************************************************
@@ -4224,11 +4216,6 @@ uint32_t
 wlanoidSetAntennaSwitchScenario(IN struct ADAPTER *prAdapter,
 			   IN void *pvSetBuffer, IN uint32_t u4SetBufferLen,
 			   OUT uint32_t *pu4SetInfoLen);
-uint32_t
-wlanoidQueryAntSwitchData(IN struct ADAPTER *prAdapter,
-		 IN void *pvQueryBuffer,
-		 IN uint32_t u4QueryBufferLen,
-		 OUT uint32_t *pu4QueryInfoLen);
 
 #if CFG_SUPPORT_RSSI_STATISTICS
 uint32_t
