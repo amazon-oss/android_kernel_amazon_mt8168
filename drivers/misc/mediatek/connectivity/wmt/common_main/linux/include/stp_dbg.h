@@ -421,5 +421,4 @@ INT32 stp_dbg_start_coredump_timer(VOID);
 INT32 stp_dbg_start_emi_dump(VOID);
 INT32 stp_dbg_stop_emi_dump(VOID);
 INT32 stp_dbg_nl_send_data(const PINT8 buf, INT32 len);
-VOID notify_fwk_chip_reset(VOID);
 #endif /* end of _STP_DEBUG_H_ */

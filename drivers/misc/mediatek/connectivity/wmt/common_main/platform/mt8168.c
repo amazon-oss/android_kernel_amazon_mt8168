@@ -158,12 +158,6 @@ static int reg_VCN18_flag;
 #endif
 #endif
 
-#ifdef CONFIG_AMZN_MINERVA_METRICS_LOG
-static int gHwFailCnt = 0;
-struct timeval TimeStart = {0}, TimeEnd = {0};
-#endif
-
-
 static struct clk *conn_clk[CONN_CLK_MAX];
 
 
@@ -583,9 +577,6 @@ static VOID consys_inc_wifi_spi_driving(VOID)
 static VOID consys_hw_reset_bit_set(MTK_WCN_BOOL enable)
 {
 	UINT32 cnt = 0;
-#ifdef CONFIG_AMZN_MINERVA_METRICS_LOG
-	UINT32 ret = 0;
-#endif
 
 	if (enable) {
 #if CONFIG_RESET_CONTROL
@@ -630,39 +621,6 @@ static VOID consys_hw_reset_bit_set(MTK_WCN_BOOL enable)
 			msleep(20);
 			cnt++;
 		}
-
-#ifdef CONFIG_AMZN_MINERVA_METRICS_LOG
-		if (cnt == 11) {
-			if(gHwFailCnt == 0) {
-				gHwFailCnt = 1;
-				do_gettimeofday(&TimeStart);
-			} else if (gHwFailCnt <= 500) {
-				gHwFailCnt ++;
-			} else {
-				do_gettimeofday(&TimeEnd);
-				ret = log_timer_to_vitals_v2(ANDROID_LOG_INFO,
-					MINERVA_WIFI_GROUP_ID, MINERVA_WIFI_SCHEMA_ID,
-					"Kernel vitals", "wifiKDM", "conn-wmt-pwr-on-failure",
-					"Fail", (long)(TimeEnd.tv_sec - TimeStart.tv_sec), "s", VITALS_NORMAL, NULL, NULL);
-				if (ret)
-					WMT_PLAT_PR_INFO("minerva_log: fail, 500 counts, time = %d", (int)(TimeEnd.tv_sec - TimeStart.tv_sec));
-				else
-					WMT_PLAT_PR_INFO("minerva_log: ok, 500 counts, time = %d", (int)(TimeEnd.tv_sec - TimeStart.tv_sec));
-				gHwFailCnt = 0;
-			}
-		} else if ( gHwFailCnt != 0) {
-			do_gettimeofday(&TimeEnd);
-			ret = log_timer_to_vitals_v2(ANDROID_LOG_INFO,
-					MINERVA_WIFI_GROUP_ID, MINERVA_WIFI_SCHEMA_ID,
-					"Kernel vitals", "wifiKDM", "conn-wmt-pwr-on-failure",
-					"success", (long)(TimeEnd.tv_sec - TimeStart.tv_sec), "s", VITALS_NORMAL, NULL, NULL);
-			if (ret)
-				WMT_PLAT_PR_INFO("minerva_log: fail, recover, time = %d", (int)(TimeEnd.tv_sec - TimeStart.tv_sec));
-			else
-				WMT_PLAT_PR_INFO("minerva_log: ok, recover, time = %d", (int)(TimeEnd.tv_sec - TimeStart.tv_sec));
-			gHwFailCnt = 0;
-		}
-#endif
 	}
 }
 
