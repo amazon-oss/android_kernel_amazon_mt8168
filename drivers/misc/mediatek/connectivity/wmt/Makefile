@@ -1,20 +1,14 @@
 ###############################################################################
 # Necessary Check
 
-ifeq ($(AUTOCONF_H),)
-    $(error AUTOCONF_H is not defined)
-endif
-
 ifneq ($(CONFIG_MTK_COMBO),)
 
-ccflags-y += -imacros $(AUTOCONF_H)
+ifneq ($(KERNEL_OUT),)
+    ccflags-y += -imacros $(KERNEL_OUT)/include/generated/autoconf.h
+endif
 
 ifeq ($(CONFIG_MTK_COMBO_CHIP),)
     $(error CONFIG_MTK_COMBO_CHIP not defined)
-endif
-
-ifeq ($(TARGET_BUILD_VARIANT),$(filter $(TARGET_BUILD_VARIANT),userdebug user))
-    #ldflags-y += -s
 endif
 
 # Force build fail on modpost warning
@@ -85,14 +79,8 @@ else
 endif
 
 ###############################################################################
-MODULE_NAME := wmt_drv
-ifeq ($(CONFIG_WLAN_DRV_BUILD_IN),y)
-$(warning $(MODULE_NAME) build-in boot.img)
-obj-y += $(MODULE_NAME).o
-else
-$(warning $(MODULE_NAME) is kernel module)
+MODULE_NAME ?= wmt_drv
 obj-m += $(MODULE_NAME).o
-endif
 
 ###############################################################################
 # common_detect
@@ -169,33 +157,12 @@ ccflags-y += -D WMT_UART_RX_MODE_WORK=0 # 1. work thread 0. tasklet
 ccflags-y += -D WMT_SDIO_MODE=1
 ccflags-y += -D WMT_CREATE_NODE_DYNAMIC=1
 
-ifneq ($(TARGET_BUILD_VARIANT),eng)
-ifeq ($(CONFIG_EXTREME_LOW_RAM), y)
+# Disable expensive logging by default
 ccflags-y += -DLOG_STP_DEBUG_DISABLE
-endif
-endif
-
-ifneq ($(TARGET_BUILD_VARIANT), user)
-    ccflags-y += -D WMT_DBG_SUPPORT=1
-else
-    ccflags-y += -D WMT_DBG_SUPPORT=0
-endif
+ccflags-y += -DWMT_DBG_SUPPORT=0
 
 ifeq ($(CONFIG_ARCH_MT6580), y)
 ccflags-y += -D CFG_WMT_READ_EFUSE_VCN33
-endif
-
-# STEP: (Support Connac)
-# MTK eng/userdebug/user load: Support
-# Customer eng/userdebug load: Support
-# Customer user load: Not support
-
-ifeq ($(wildcard vendor/mediatek/proprietary/external/aee_config_internal/init.aee.mtk.system.rc),)
-	ccflags-y += -D CFG_WMT_STEP
-else
-	ifneq ($(TARGET_BUILD_VARIANT),user)
-		ccflags-y += -D CFG_WMT_STEP
-	endif
 endif
 
 ifeq ($(findstring evb, $(MTK_PROJECT)), evb)
@@ -250,15 +217,5 @@ endif
 $(MODULE_NAME)-objs += debug_utility/ring.o
 $(MODULE_NAME)-objs += debug_utility/ring_emi.o
 $(MODULE_NAME)-objs += debug_utility/connsys_debug_utility.o
-###############################################################################
-# test
-###############################################################################
-ifeq ($(TARGET_BUILD_VARIANT),eng)
-ccflags-y += -I$(src)/test/include
-endif
-
-ifeq ($(TARGET_BUILD_VARIANT),eng)
-$(MODULE_NAME)-objs += test/wmt_step_test.o
-endif
 
 endif
