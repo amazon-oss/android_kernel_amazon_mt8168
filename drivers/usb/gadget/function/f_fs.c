@@ -891,39 +891,6 @@ static ssize_t __ffs_epfile_read_data(struct ffs_epfile *epfile,
 	return ret;
 }
 
-/* Trigger re-start adbd ****************************************************/
-static pid_t tid;
-static int cnxn_cnt;
-#define ABORTION_WORK_DELAY 300
-void abortion(struct work_struct *data)
-{
-	/* send SIGKILL to adbd */
-	struct task_struct *t;
-	struct siginfo info;
-
-	memset(&info, 0, sizeof(struct siginfo));
-	info.si_signo = SIGPOLL;
-	info.si_code = POLL_ERR;
-
-	rcu_read_lock();
-	t = find_task_by_vpid(tid);
-	rcu_read_unlock();
-
-	if (t != NULL) {
-		pr_info("%s, tid<%d>, comm<%s>\n", __func__, tid, t->comm);
-		send_sig_info(SIGKILL, &info, t);
-	}
-}
-static void abortion_user(void)
-{
-	static struct delayed_work abortion_work;
-
-	INIT_DELAYED_WORK(&abortion_work, abortion);
-	tid = current->pid;
-	schedule_delayed_work(&abortion_work,
-			msecs_to_jiffies(ABORTION_WORK_DELAY));
-}
-
 static int write_in;
 static int write_out;
 #define ADB_WRITE_MONITOR_DELAY 5000
@@ -1107,9 +1074,6 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
 
 		ret = usb_ep_queue(ep->ep, req, GFP_ATOMIC);
 
-		if (!io_data->read)
-			cnxn_cnt = 0;
-
 		if (unlikely(ret < 0)) {
 			ret = -EIO;
 			goto error_lock;
@@ -1149,26 +1113,6 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
 				pr_err("%s(), ret<%d>, org<%d>\n",
 						__func__,
 						(int)ret, (int)original_len);
-
-			if (req->actual == 24) {
-				char *data = req->buf;
-
-				if (data[0] == 'C' && data[1] == 'N'
-						&& data[2] == 'X'
-						&& data[3] == 'N') {
-					cnxn_cnt++;
-					pr_info("%s: cnxn_cnt=%d\n",
-							__func__, cnxn_cnt);
-				} else {
-					cnxn_cnt = 0;
-				}
-
-				if (cnxn_cnt == 3) {
-					cnxn_cnt = 0;
-					pr_info("%s trigger abort\n", __func__);
-					abortion_user();
-				}
-			}
 
 			ret = __ffs_epfile_read_data(epfile, data, ep->status,
 					&io_data->data);
