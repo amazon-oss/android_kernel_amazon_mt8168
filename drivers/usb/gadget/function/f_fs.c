@@ -1090,15 +1090,6 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
 		req->length   = data_len;
 
 		req->complete = ffs_epfile_io_complete;
-
-		if (io_data->read) {
-			reinit_completion(&epfile->ffs->epout_completion);
-			done = epfile->ffs->epout_completion;
-		} else {
-			reinit_completion(&epfile->ffs->epin_completion);
-			done = epfile->ffs->epin_completion;
-		}
-
 		req->context = &done;
 
 		if (!io_data->read) {
@@ -1875,8 +1866,6 @@ static struct ffs_data *ffs_data_new(const char *dev_name)
 	init_waitqueue_head(&ffs->ev.waitq);
 	init_waitqueue_head(&ffs->wait);
 	init_completion(&ffs->ep0req_completion);
-	init_completion(&ffs->epout_completion);
-	init_completion(&ffs->epin_completion);
 
 	/* XXX REVISIT need to update it in some places, or do we? */
 	ffs->ev.can_stall = 1;
