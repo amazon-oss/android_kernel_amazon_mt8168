@@ -341,7 +341,11 @@ saaFsmSteps(IN struct ADAPTER *prAdapter,
 			break;
 
 		case SAA_STATE_EXTERNAL_AUTH:
-			kalExternalAuthRequest(prAdapter, prStaRec->ucBssIndex);
+			if (kalExternalAuthRequest(prAdapter,
+					prStaRec->ucBssIndex) != 0) {
+				eNextState = AA_STATE_IDLE;
+				fgIsTransition = TRUE;
+			}
 			break;
 
 		case SAA_STATE_SEND_ASSOC1:
@@ -1821,12 +1825,12 @@ void saaFsmRunEventExternalAuthDone(IN struct ADAPTER *prAdapter,
 
 	cnmMemFree(prAdapter, prMsgHdr);
 
-	if (status != WLAN_STATUS_SUCCESS)
-		saaFsmSteps(prAdapter, prStaRec, AA_STATE_IDLE,
-			    (struct SW_RFB *)NULL);
-	else if (prStaRec->eAuthAssocState != SAA_STATE_EXTERNAL_AUTH)
+	if (prStaRec->eAuthAssocState != SAA_STATE_EXTERNAL_AUTH)
 		DBGLOG(SAA, WARN,
 		       "Receive External Auth DONE at wrong state\n");
+	else if (status != WLAN_STATUS_SUCCESS)
+		saaFsmSteps(prAdapter, prStaRec, AA_STATE_IDLE,
+			    (struct SW_RFB *)NULL);
 	else
 		saaFsmSteps(prAdapter, prStaRec, SAA_STATE_SEND_ASSOC1,
 			    (struct SW_RFB *)NULL);
