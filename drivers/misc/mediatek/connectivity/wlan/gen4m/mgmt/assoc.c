@@ -840,9 +840,9 @@ void assocGenerateConnIE(struct ADAPTER *prAdapter,
 {
 	struct CONNECTION_SETTINGS *prConnSettings;
 	struct STA_RECORD *prStaRec;
-	uint8_t *pucBuffer, *cp;
-	const uint8_t *rsnConn;
-	uint32_t len, rsnIeLen;
+	uint8_t *pucBuffer, *cp, *pucIE;
+	uint16_t u2Offset, u2SubTypeVersion;
+	uint8_t ucOuiType;
 
 	prStaRec = cnmGetStaRecByIndex(prAdapter, prMsduInfo->ucStaRecIndex);
 	if (!prStaRec)
@@ -855,31 +855,21 @@ void assocGenerateConnIE(struct ADAPTER *prAdapter,
 	prConnSettings = &prAdapter->rWifiVar.rConnSettings;
 
 	if (IS_STA_IN_AIS(prStaRec) && prConnSettings->assocIeLen > 0) {
-		rsnConn = kalFindIeMatchMask(ELEM_ID_RSN,
-				       prConnSettings->pucAssocIEs,
-				       prConnSettings->assocIeLen,
-				       NULL, 0, 0, NULL);
-
-		if (!rsnConn) {
-			kalMemCopy(cp, prConnSettings->pucAssocIEs,
-				   prConnSettings->assocIeLen);
-			cp += prConnSettings->assocIeLen;
-			goto dump;
+		pucIE = prConnSettings->pucAssocIEs;
+		IE_FOR_EACH(pucIE, prConnSettings->assocIeLen, u2Offset) {
+			if (IE_ID(pucIE) == ELEM_ID_RSN ||
+			    IE_ID(pucIE) == ELEM_ID_EXTENDED_CAP)
+				continue;
+			if (IE_ID(pucIE) == ELEM_ID_VENDOR &&
+			    rsnParseCheckForWFAInfoElem(prAdapter, pucIE,
+					&ucOuiType, &u2SubTypeVersion) &&
+			    ucOuiType == VENDOR_OUI_TYPE_WPA)
+				continue;
+			kalMemCopy(cp, pucIE, IE_SIZE(pucIE));
+			cp += IE_SIZE(pucIE);
 		}
-
-		rsnIeLen = ELEM_HDR_LEN + RSN_IE(rsnConn)->ucLength;
-
-		/* Copy data before RSN IE to assoc req */
-		len = rsnConn - prConnSettings->pucAssocIEs;
-		kalMemCopy(cp, prConnSettings->pucAssocIEs, len);
-		cp += len;
-
-		/* jump to the end of RSN IE and copy Remaing IEs*/
-		len = prConnSettings->assocIeLen - len - rsnIeLen;
-		kalMemCopy(cp, rsnConn + rsnIeLen, len);
-		cp += len;
 	}
-dump:
+
 	prMsduInfo->u2FrameLength += cp - pucBuffer;
 	DBGLOG_MEM8(SAA, INFO, pucBuffer, cp - pucBuffer);
 }
