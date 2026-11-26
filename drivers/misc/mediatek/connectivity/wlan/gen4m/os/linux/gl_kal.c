@@ -8237,13 +8237,14 @@ int kalExternalAuthRequest(IN struct ADAPTER *prAdapter,
 	}
 
 	ndev = prAdapter->prGlueInfo->prDevHandler;
+	kalMemZero(&params, sizeof(params));
 	params.action = NL80211_EXTERNAL_AUTH_START;
 	COPY_MAC_ADDR(params.bssid, prBssDesc->aucBSSID);
 	COPY_SSID(params.ssid.ssid, params.ssid.ssid_len,
 		  prBssDesc->aucSSID, prBssDesc->ucSSIDLen);
 	params.key_mgmt_suite = RSN_CIPHER_SUITE_SAE;
-	DBGLOG(AIS, INFO, "[WPA3] "MACSTR" %s %d %d %02x-%02x-%02x-%02x",
-	       MAC2STR(params.bssid), params.ssid.ssid,
+	DBGLOG(AIS, INFO, "[WPA3] " MACSTR " %.*s %d %d %02x-%02x-%02x-%02x\n",
+	       MAC2STR(params.bssid), params.ssid.ssid_len, params.ssid.ssid,
 	       params.ssid.ssid_len, params.action,
 	       (uint8_t) (params.key_mgmt_suite & 0x000000FF),
 	       (uint8_t) ((params.key_mgmt_suite >> 8) & 0x000000FF),

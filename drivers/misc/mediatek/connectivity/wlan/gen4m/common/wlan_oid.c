@@ -16357,11 +16357,25 @@ wlanoidExternalAuthDone(IN struct ADAPTER *prAdapter,
 	struct PARAM_EXTERNAL_AUTH *params;
 	struct MSG_SAA_EXTERNAL_AUTH_DONE *prExternalAuthMsg = NULL;
 
+	*pu4SetInfoLen = sizeof(struct PARAM_EXTERNAL_AUTH);
+	if (u4SetBufferLen < sizeof(struct PARAM_EXTERNAL_AUTH))
+		return WLAN_STATUS_INVALID_LENGTH;
+
+	if (!prAdapter->prAisBssInfo)
+		return WLAN_STATUS_INVALID_DATA;
+
 	params = (struct PARAM_EXTERNAL_AUTH *) pvSetBuffer;
 	ucBssIndex = prAdapter->prAisBssInfo->ucBssIndex;
 	if (!IS_BSS_INDEX_VALID(ucBssIndex)) {
 		DBGLOG(REQ, ERROR,
 		       "SAE-confirm failed with invalid BssIdx in ndev\n");
+		return WLAN_STATUS_INVALID_DATA;
+	}
+
+	prStaRec = cnmGetStaRecByAddress(prAdapter, ucBssIndex, params->bssid);
+	if (!prStaRec) {
+		DBGLOG(REQ, WARN, "SAE-confirm failed with bssid:" MACSTR "\n",
+		       MAC2STR(params->bssid));
 		return WLAN_STATUS_INVALID_DATA;
 	}
 
@@ -16372,13 +16386,6 @@ wlanoidExternalAuthDone(IN struct ADAPTER *prAdapter,
 		DBGLOG(OID, WARN,
 		       "SAE-confirm failed to allocate Msg\n");
 		return WLAN_STATUS_RESOURCES;
-	}
-
-	prStaRec = cnmGetStaRecByAddress(prAdapter, ucBssIndex, params->bssid);
-	if (!prStaRec) {
-		DBGLOG(REQ, WARN, "SAE-confirm failed with bssid:" MACSTR "\n",
-		       MAC2STR(params->bssid));
-		return WLAN_STATUS_INVALID_DATA;
 	}
 
 	prExternalAuthMsg->rMsgHdr.eMsgId = MID_OID_SAA_FSM_EXTERNAL_AUTH;

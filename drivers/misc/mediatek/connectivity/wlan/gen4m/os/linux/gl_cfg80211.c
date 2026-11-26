@@ -1669,9 +1669,11 @@ int mtk_cfg80211_external_auth(struct wiphy *wiphy,
 	struct PARAM_EXTERNAL_AUTH auth;
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(wiphy);
-	if (!prGlueInfo)
+	if (!prGlueInfo) {
 		DBGLOG(REQ, WARN,
 		       "SAE-confirm failed with invalid prGlueInfo\n");
+		return -EINVAL;
+	}
 
 	COPY_MAC_ADDR(auth.bssid, params->bssid);
 	auth.status = params->status;
