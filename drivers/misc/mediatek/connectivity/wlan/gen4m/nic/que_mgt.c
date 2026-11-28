@@ -3467,6 +3467,8 @@ u_int8_t qmAmsduAttackDetection(IN struct ADAPTER *prAdapter,
 			/* ToDS frames: A-MSDU SA must match 802.11 header TA */
 			pucCmpAddr = pucSaAddr;
 			pucAmsduAddr = pucTaAddr;
+		} else {
+			return FALSE;
 		}
 
 		if (UNEQUAL_MAC_ADDR(pucCmpAddr, pucAmsduAddr)) {
