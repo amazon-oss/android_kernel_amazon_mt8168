@@ -45,14 +45,6 @@
 #include "cmdq_struct.h"
 #include "mdp_m4u.h"
 
-/* compatible with cmdq legacy driver */
-#ifndef CMDQ_TRACE_FORCE_BEGIN
-#define CMDQ_TRACE_FORCE_BEGIN(...)
-#endif
-#ifndef CMDQ_TRACE_FORCE_END
-#define CMDQ_TRACE_FORCE_END(...)
-#endif
-
 #ifdef MDP_M4U_TEE_SUPPORT
 static atomic_t m4u_init = ATOMIC_INIT(0);
 #endif
@@ -195,8 +187,6 @@ static s32 mdp_process_read_request(struct mdp_read_readback *req_user)
 	s32 status = -EINVAL;
 	u32 count, i;
 
-	CMDQ_SYSTRACE_BEGIN("%s\n", __func__);
-
 	do {
 		if (!req_user || !req_user->count ||
 			req_user->count > CMDQ_MAX_DUMP_REG_COUNT) {
@@ -254,8 +244,6 @@ static s32 mdp_process_read_request(struct mdp_read_readback *req_user)
 		if (status < 0)
 			break;
 
-		CMDQ_SYSTRACE_BEGIN("%s_copy_to_user_%u\n", __func__, count);
-
 		cmdqCoreReadWriteAddressBatch(addrs, count, values);
 		cmdq_driver_dump_readback(addrs, count, values);
 
@@ -264,15 +252,12 @@ static s32 mdp_process_read_request(struct mdp_read_readback *req_user)
 			CMDQ_ERR("[READ_PA] fail to copy to user\n");
 			status = -EINVAL;
 		}
-
-		CMDQ_SYSTRACE_END();
 	} while (0);
 
 	kfree(ids);
 	kfree(addrs);
 	kfree(values);
 
-	CMDQ_SYSTRACE_END();
 	return status;
 }
 
@@ -631,8 +616,6 @@ s32 mdp_ioctl_async_exec(struct file *pf, unsigned long param)
 	struct cmdq_command_buffer cmd_buf;
 	struct mdp_job_mapping *mapping_job = NULL;
 
-	CMDQ_TRACE_FORCE_BEGIN("%s\n", __func__);
-
 	mapping_job = kzalloc(sizeof(*mapping_job), GFP_KERNEL);
 	if (!mapping_job) {
 		status = -ENOMEM;
@@ -708,11 +691,9 @@ s32 mdp_ioctl_async_exec(struct file *pf, unsigned long param)
 	}
 
 	/* Make command from user job */
-	CMDQ_TRACE_FORCE_BEGIN("mdp_translate_user_job\n");
 	trans_cost = sched_clock();
 	status = translate_user_job(&user_job, mapping_job, handle, &cmd_buf);
 	trans_cost = div_s64(sched_clock() - trans_cost, 1000);
-	CMDQ_TRACE_FORCE_END();
 
 	if (status < 0) {
 		CMDQ_ERR("%s translate fail:%d\n", __func__, status);
@@ -773,8 +754,6 @@ s32 mdp_ioctl_async_exec(struct file *pf, unsigned long param)
 	}
 
 done:
-	CMDQ_TRACE_FORCE_END();
-
 	exec_cost = div_u64(sched_clock() - exec_cost, 1000);
 	if (exec_cost > 3000)
 		CMDQ_LOG("%s job:%u cost translate:%lluus exec:%lluus\n",
@@ -794,8 +773,6 @@ s32 mdp_ioctl_async_wait(unsigned long param)
 	s32 status, i;
 	u64 exec_cost = sched_clock();
 	struct mdp_job_mapping *mapping_job = NULL, *tmp = NULL;
-
-	CMDQ_TRACE_FORCE_BEGIN("%s\n", __func__);
 
 	if (copy_from_user(&job_result, (void *)param, sizeof(job_result))) {
 		CMDQ_ERR("copy_from_user job_result fail\n");
@@ -873,14 +850,10 @@ s32 mdp_ioctl_async_wait(unsigned long param)
 		mdp_ion_free_handle(mapping_job->handles[i]);
 
 	kfree(mapping_job);
-	CMDQ_SYSTRACE_BEGIN("%s destroy\n", __func__);
 	/* task now can release */
 	cmdq_task_destroy(handle);
-	CMDQ_SYSTRACE_END();
 
 done:
-	CMDQ_TRACE_FORCE_END();
-
 	return status;
 }
 
@@ -1215,15 +1188,11 @@ static long mdp_limit_ioctl(struct file *pf, unsigned int code,
 		break;
 	case CMDQ_IOCTL_ASYNC_EXEC:
 		CMDQ_MSG("ioctl CMDQ_IOCTL_ASYNC_EXEC\n");
-		CMDQ_SYSTRACE_BEGIN("%s_async_exec\n", __func__);
 		status = mdp_ioctl_async_exec(pf, param);
-		CMDQ_SYSTRACE_END();
 		break;
 	case CMDQ_IOCTL_ASYNC_WAIT:
 		CMDQ_MSG("ioctl CMDQ_IOCTL_ASYNC_WAIT\n");
-		CMDQ_SYSTRACE_BEGIN("%s_async_wait\n", __func__);
 		status = mdp_ioctl_async_wait(param);
-		CMDQ_SYSTRACE_END();
 		break;
 	case CMDQ_IOCTL_ALLOC_READBACK_SLOTS:
 		CMDQ_MSG("ioctl CMDQ_IOCTL_ALLOC_READBACK_SLOTS\n");
