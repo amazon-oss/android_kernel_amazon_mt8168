@@ -68,15 +68,6 @@ void ged_log_system_exit(void);
 int ged_log_buf_write(GED_LOG_BUF_HANDLE hLogBuf,
 	const char __user *pszBuffer, int i32Count);
 
-void ged_log_trace_begin(char *name);
-
-void ged_log_trace_end(void);
-
-void ged_log_trace_counter(char *name, int count);
-
-void ged_log_perf_trace_counter(char *name, long long count, int pid,
-	unsigned long frameID, u64 BQID);
-
 void ged_log_dump(GED_LOG_BUF_HANDLE hLogBuf);
 
 #if defined(CONFIG_MACH_MT8167) || defined(CONFIG_MACH_MT8173) ||\
