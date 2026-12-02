@@ -91,7 +91,6 @@ static void set_cfp_ppm(struct ppm_limit_data *desired_freq, int headroom_opp)
 			GFP_KERNEL);
 
 	if (!policy) {
-		perfmgr_trace_printk("cpu_ctrl_cfp", "return -ENOMEM 1\n");
 		return;
 	}
 
@@ -110,16 +109,6 @@ static void set_cfp_ppm(struct ppm_limit_data *desired_freq, int headroom_opp)
 		} else {
 			cfp_freq[clu_idx].max = desired_freq[clu_idx].max;
 		}
-#ifdef CONFIG_TRACING
-		perfmgr_trace_count(cfp_freq[clu_idx].min,
-			"cfp_min%d", clu_idx);
-		perfmgr_trace_count(cfp_freq[clu_idx].max,
-			"cfp_max%d", clu_idx);
-#endif
-
-#ifdef CONFIG_TRACING
-	perfmgr_trace_count(cc_is_ceiled, "cfp_ceiled");
-#endif
 
 		arch_get_cluster_cpus(&cpus_mask, clu_idx);
 		policy[clu_idx] = cpufreq_cpu_get(cpumask_first(&cpus_mask));
@@ -179,12 +168,6 @@ static void cfp_lt_callback(int loading)
 			set_cfp_ppm(cc_freq, cfp_curr_headroom_opp);
 		}
 	}
-#ifdef CONFIG_TRACING
-	perfmgr_trace_count(cfp_curr_loading, "cfp_loading");
-	perfmgr_trace_count(cfp_curr_headroom_opp, "cfp_headroom_opp");
-	perfmgr_trace_count(cfp_curr_up_time, "cfp_up_time");
-	perfmgr_trace_count(cfp_curr_down_time, "cfp_down_time");
-#endif
 
 	cfp_unlock(__func__);
 }

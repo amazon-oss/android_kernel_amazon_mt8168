@@ -46,8 +46,6 @@ static unsigned long *policy_mask;
 static int cfp_init_ret;
 #endif
 
-int powerhal_tid;
-
 /*******************************************/
 int update_userlimit_cpu_freq(int kicker, int num_cluster
 		, struct ppm_limit_data *freq_limit)
@@ -66,7 +64,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 			, sizeof(struct ppm_limit_data), GFP_KERNEL);
 	if (!final_freq) {
 		retval = -1;
-		perfmgr_trace_printk("cpu_ctrl", "!final_freq\n");
 		goto ret_update;
 	}
 	if (num_cluster != perfmgr_clusters) {
@@ -74,8 +71,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 				"num_cluster : %d perfmgr_clusters: %d, doesn't match\n",
 				num_cluster, perfmgr_clusters);
 		retval = -1;
-		perfmgr_trace_printk("cpu_ctrl",
-			"num_cluster != perfmgr_clusters\n");
 		goto ret_update;
 	}
 
@@ -92,7 +87,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 
 	len += snprintf(msg + len, sizeof(msg) - len, "[%d] ", kicker);
 	if (len < 0) {
-		perfmgr_trace_printk("cpu_ctrl", "return -EIO 1\n");
 		mutex_unlock(&boost_freq);
 		return -EIO;
 	}
@@ -105,7 +99,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 		len += snprintf(msg + len, sizeof(msg) - len, "(%d)(%d) ",
 		freq_set[kicker][i].min, freq_set[kicker][i].max);
 		if (len < 0) {
-			perfmgr_trace_printk("cpu_ctrl", "return -EIO 2\n");
 			mutex_unlock(&boost_freq);
 			return -EIO;
 		}
@@ -119,7 +112,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 		len1 += snprintf(msg1 + len1, sizeof(msg1) - len1,
 				"[0x %lx] ", policy_mask[i]);
 		if (len1 < 0) {
-			perfmgr_trace_printk("cpu_ctrl", "return -EIO 3\n");
 			mutex_unlock(&boost_freq);
 			return -EIO;
 		}
@@ -151,7 +143,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 		len += snprintf(msg + len, sizeof(msg) - len, "{%d}{%d} ",
 				current_freq[i].min, current_freq[i].max);
 		if (len < 0) {
-			perfmgr_trace_printk("cpu_ctrl", "return -EIO 4\n");
 			mutex_unlock(&boost_freq);
 			return -EIO;
 		}
@@ -160,11 +151,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 	strncat(msg, msg1, LOG_BUF_SIZE);
 	if (log_enable)
 		pr_debug("%s", msg);
-
-#ifdef CONFIG_TRACING
-	perfmgr_trace_printk("cpu_ctrl", msg);
-#endif
-
 
 #ifdef CONFIG_MTK_CPU_CTRL_CFP
 	if (!cfp_init_ret)
@@ -176,7 +162,6 @@ int update_userlimit_cpu_freq(int kicker, int num_cluster
 				GFP_KERNEL);
 
 		if (!policy) {
-			perfmgr_trace_printk("cpu_ctrl", "return -ENOMEM 1\n");
 			return -ENOMEM;
 		}
 
@@ -262,7 +247,6 @@ static ssize_t perfmgr_perfserv_freq_proc_write(struct file *filp
 				"@%s: number of arguments < %d!\n",
 				__func__, arg_num);
 	} else {
-		powerhal_tid = current->pid;
 		update_userlimit_cpu_freq(CPU_KIR_PERF
 				, perfmgr_clusters, freq_limit);
 	}
