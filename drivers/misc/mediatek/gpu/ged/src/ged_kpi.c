@@ -1423,11 +1423,6 @@ static void ged_kpi_work_cb(struct work_struct *psWork)
 				psKPI->ullTimeStamp1 - psHead->last_TimeStamp1;
 			psKPI->t_cpu = psHead->t_cpu_latest;
 
-			/* hint gpu info to EAT*/
-			ged_log_perf_trace_counter("t_cpu", psKPI->t_cpu,
-				psTimeStamp->pid, psTimeStamp->i32FrameID
-				, ulID);
-
 			psKPI->QedBufferDelay = psHead->last_QedBufferDelay;
 			psHead->last_QedBufferDelay = 0;
 			psHead->last_TimeStamp1 = psKPI->ullTimeStamp1;
@@ -1675,22 +1670,6 @@ static void ged_kpi_work_cb(struct work_struct *psWork)
 						MAX(util_ex.util_3d,
 						util_ex.util_ta);
 
-					/* hint JS0, JS1 info to EAT */
-					ged_log_perf_trace_counter(
-					"gpu_ta_loading", util_ex.util_ta,
-					psTimeStamp->pid,
-					psTimeStamp->i32FrameID, ulID);
-					ged_log_perf_trace_counter(
-					"gpu_3d_loading",
-					util_ex.util_3d, psTimeStamp->pid,
-					psTimeStamp->i32FrameID, ulID);
-
-					/* hint GiFT on/off status to EAT */
-					ged_log_perf_trace_counter(
-					"is_gift_on", g_psMEOW->is_GIFT_on,
-					psTimeStamp->pid,
-					psTimeStamp->i32FrameID, ulID);
-
 #endif /* GED_ENABLE_DVFS_LOADING_MODE */
 					time_spent =
 					(int)(cur_3D_done - last_3D_done)
@@ -1774,9 +1753,6 @@ static void ged_kpi_work_cb(struct work_struct *psWork)
 					ged_set_backup_timer_timeout(
 						psKPI->t_gpu_target << 1);
 #endif /* GED_ENABLE_FB_DVFS */
-				ged_log_perf_trace_counter("t_gpu",
-					psKPI->t_gpu, psTimeStamp->pid,
-					psTimeStamp->i32FrameID, ulID);
 				if (psHead->last_TimeStamp1
 					!= psKPI->ullTimeStamp1) {
 					psHead->last_QedBufferDelay =
@@ -1847,21 +1823,10 @@ static void ged_kpi_work_cb(struct work_struct *psWork)
 				psKPI = NULL;
 			}
 			if (psKPI) {
-				long long pre_fence_delay;
-
-				pre_fence_delay =
-				psTimeStamp->ullTimeStamp -
-					psKPI->ullTimeStamp1;
-				ged_log_perf_trace_counter("t_pre_fence_delay",
-				pre_fence_delay, psTimeStamp->pid,
-				psTimeStamp->i32FrameID, ulID);
 				psKPI->ulMask |= GED_TIMESTAMP_TYPE_P;
 				psKPI->ullTimeStampP =
 					psTimeStamp->ullTimeStamp;
 			} else {
-				ged_log_perf_trace_counter("t_pre_fence_delay",
-				0, psTimeStamp->pid, psTimeStamp->i32FrameID
-				, ulID);
 #ifdef GED_KPI_DEBUG
 				GED_LOGE(
 		"[GED_KPI][Exception] TYPE_P: psKPI NULL, frameID: %lu\n",
@@ -1976,7 +1941,6 @@ static GED_ERROR ged_kpi_push_timestamp(
 	int isSF,
 	void *fence_addr)
 {
-	static int event_QedBuffer_cnt, event_3d_fence_cnt, event_hw_vsync;
 #ifdef GED_ENABLE_FB_DVFS
 	unsigned long ui32IRQFlags;
 #endif /* GED_ENABLE_FB_DVFS */
@@ -2032,38 +1996,6 @@ static GED_ERROR ged_kpi_push_timestamp(
 		psTimeStamp->fence_addr = fence_addr;
 		INIT_WORK(&psTimeStamp->sWork, ged_kpi_work_cb);
 		queue_work(g_psWorkQueue, &psTimeStamp->sWork);
-		switch (eTimeStampType) {
-		case GED_TIMESTAMP_TYPE_D:
-			break;
-		case GED_TIMESTAMP_TYPE_1:
-			event_QedBuffer_cnt++;
-			ged_log_trace_counter("GED_KPI_QedBuffer_CNT",
-				event_QedBuffer_cnt);
-			event_3d_fence_cnt++;
-			ged_log_trace_counter("GED_KPI_3D_fence_CNT",
-				event_3d_fence_cnt);
-			break;
-		case GED_TIMESTAMP_TYPE_2:
-			event_3d_fence_cnt--;
-			ged_log_trace_counter("GED_KPI_3D_fence_CNT",
-				event_3d_fence_cnt);
-			break;
-		case GED_TIMESTAMP_TYPE_P:
-			break;
-		case GED_TIMESTAMP_TYPE_S:
-			event_QedBuffer_cnt--;
-			ged_log_trace_counter("GED_KPI_QedBuffer_CNT",
-				event_QedBuffer_cnt);
-			break;
-		case GED_TIMESTAMP_TYPE_H:
-			ged_log_trace_counter("GED_KPI_HW_Vsync",
-				event_hw_vsync);
-			event_hw_vsync++;
-			event_hw_vsync %= 2;
-			break;
-		case GED_SET_TARGET_FPS:
-			break;
-		}
 	}
 #ifdef GED_KPI_DEBUG
 	else {

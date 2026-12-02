@@ -24,8 +24,6 @@
 
 #include <linux/module.h>
 
-#include <linux/trace_events.h>
-
 #include "ged_base.h"
 #include "ged_log.h"
 #ifdef GED_DEBUG_FS
@@ -105,9 +103,6 @@ static struct dentry *gpsGEDLogBufsDir;
 #endif
 
 static GED_HASHTABLE_HANDLE ghHashTable;
-
-unsigned int ged_log_trace_enable;
-unsigned int ged_log_perf_trace_enable;
 
 //-----------------------------------------------------------------------------
 //
@@ -1026,9 +1021,6 @@ GED_ERROR ged_log_system_init(void)
 		goto ERROR;
 	}
 
-	ged_log_trace_enable = 0;
-	ged_log_perf_trace_enable = 0;
-
 	return err;
 
 ERROR:
@@ -1128,54 +1120,3 @@ void ged_log_dump(GED_LOG_BUF_HANDLE hLogBuf)
 			psGEDLogBuf->ulIRQFlags);
 	}
 }
-
-static unsigned long __read_mostly tracing_mark_write_addr;
-static inline void __mt_update_tracing_mark_write_addr(void)
-{
-	if (unlikely(tracing_mark_write_addr == 0))
-		tracing_mark_write_addr =
-			kallsyms_lookup_name("tracing_mark_write");
-}
-void ged_log_trace_begin(char *name)
-{
-	if (ged_log_trace_enable) {
-		__mt_update_tracing_mark_write_addr();
-	}
-}
-EXPORT_SYMBOL(ged_log_trace_begin);
-void ged_log_trace_end(void)
-{
-	if (ged_log_trace_enable) {
-		__mt_update_tracing_mark_write_addr();
-	}
-}
-EXPORT_SYMBOL(ged_log_trace_end);
-void ged_log_trace_counter(char *name, int count)
-{
-	if (ged_log_trace_enable) {
-		__mt_update_tracing_mark_write_addr();
-	}
-}
-EXPORT_SYMBOL(ged_log_trace_counter);
-void ged_log_perf_trace_counter(char *name, long long count, int pid,
-	unsigned long frameID, u64 BQID)
-{
-	if (ged_log_perf_trace_enable) {
-		__mt_update_tracing_mark_write_addr();
-/*
- * event_trace_printk cause build error in gki flavor, so we also check
- * CONFIG_MTK_GPU_SUPPORT=y
- */
-#if (defined(CONFIG_EVENT_TRACING) && defined(CONFIG_MTK_GPU_SUPPORT))
-		preempt_disable();
-		event_trace_printk(tracing_mark_write_addr,
-			"C|%d|%s|%lld|%llu|%lu\n", pid,
-			name, count, (unsigned long long)BQID, frameID);
-		preempt_enable();
-#endif
-	}
-}
-EXPORT_SYMBOL(ged_log_perf_trace_counter);
-
-module_param(ged_log_trace_enable, uint, 0644);
-module_param(ged_log_perf_trace_enable, uint, 0644);
