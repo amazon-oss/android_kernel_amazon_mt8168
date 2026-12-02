@@ -1627,7 +1627,6 @@ void external_display_idlemgr_kick(const char *source, int need_lock)
 {
 	char log[128] = "";
 
-	/* DISP_SYSTRACE_BEGIN("%s\n", __func__); */
 	snprintf(log, sizeof(log), "[kick]%s kick at %lld\n",
 		source, sched_clock());
 	kick_logger_dump(log);
@@ -1647,7 +1646,6 @@ void external_display_idlemgr_kick(const char *source, int need_lock)
 	}
 	if (need_lock)
 		ext_disp_manual_unlock();
-	/* DISP_SYSTRACE_END(); */
 }
 
 #endif
