@@ -259,15 +259,6 @@ INT32 osal_dbg_assert_aee(const PINT8 module, const PINT8 detail_description, ..
 	va_start(args, detail_description);
 	if (vsnprintf(tempString, DBG_LOG_STR_SIZE, detail_description, args) > 0) {
 		osal_err_print("[WMT-ASSERT][E][Module]:%s, [INFO]%s\n", module, tempString);
-#ifdef WMT_PLAT_ALPS
-		/* There exists Format-String vulnerability.*/
-		/*For safety, we must use the %s format parameter to read data */
-		aee_kernel_warning_api(__FILE__, __LINE__,
-			DB_OPT_WCN_ISSUE_INFO,
-			module, detail_description,
-			"%s",
-			tempString);
-#endif
 	}
 	va_end(args);
 	return 0;
