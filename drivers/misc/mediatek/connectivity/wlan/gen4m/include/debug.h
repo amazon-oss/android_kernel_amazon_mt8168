@@ -82,9 +82,6 @@
 extern uint8_t aucDebugModule[];
 extern uint32_t au4LogLevel[];
 
-extern void set_logtoomuch_enable(int value) __attribute__((weak));
-extern int get_logtoomuch_enable(void) __attribute__((weak));
-
 /*******************************************************************************
  *                              C O N S T A N T S
  *******************************************************************************
