@@ -72,11 +72,7 @@
 #define CAM_PATH                "/dev/camd"
 #define VCU_DEVNAME             "vcu"
 
-#ifdef CONFIG_MTK_ENG_BUILD
-#define IPI_TIMEOUT_MS          16000U
-#else
 #define IPI_TIMEOUT_MS          5000U
-#endif
 
 #define VCU_FW_VER_LEN          16
 #define VCODEC_INST_MAX         64

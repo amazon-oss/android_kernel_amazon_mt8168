@@ -394,11 +394,7 @@ static int32_t kpd_gpio_init(struct device *dev)
 
 static int mt_kpd_debugfs(void)
 {
-#ifdef CONFIG_MTK_ENG_BUILD
-	kpd_klog_en = 1;
-#else
 	kpd_klog_en = 0;
-#endif
 	kpd_droot = debugfs_create_dir("keypad", NULL);
 	if (IS_ERR_OR_NULL(kpd_droot))
 		return PTR_ERR(kpd_droot);

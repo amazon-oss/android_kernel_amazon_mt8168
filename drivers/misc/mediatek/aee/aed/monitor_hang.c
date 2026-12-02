@@ -101,11 +101,7 @@ static int hd_detect_enabled;
 static int hd_timeout = 0x7fffffff;
 static int hang_detect_counter = 0x7fffffff;
 static int dump_bt_done;
-#ifdef CONFIG_MTK_ENG_BUILD
-static int hang_aee_warn = 2;
-#else
 static int hang_aee_warn;
-#endif
 static int system_server_pid;
 static bool watchdog_thread_exist;
 static bool reboot_flag;
@@ -121,85 +117,6 @@ static void reset_hang_info(void);
 
 static long monitor_hang_ioctl(struct file *file, unsigned int cmd,
 		unsigned long arg);
-#ifdef CONFIG_MTK_ENG_BUILD
-static int monit_hang_flag = 1;
-#define SEQ_printf(m, x...) \
-do {                \
-	if (m)          \
-		seq_printf(m, x);   \
-	else            \
-		pr_debug(x);        \
-} while (0)
-
-
-
-static int monitor_hang_show(struct seq_file *m, void *v)
-{
-	SEQ_printf(m, "[Hang_Detect] show Hang_info size %d\n ",
-			(int)strlen(Hang_Info));
-	SEQ_printf(m, "%s", Hang_Info);
-	return 0;
-}
-
-static int monitor_hang_proc_open(struct inode *inode, struct file *file)
-{
-	return single_open(file, monitor_hang_show, inode->i_private);
-}
-
-
-static ssize_t monitor_hang_proc_write(struct file *filp, const char *ubuf,
-		size_t cnt, loff_t *data)
-{
-	char buf[64];
-	long val;
-	int ret;
-
-	if (cnt >= sizeof(buf))
-		return -EINVAL;
-
-	if (copy_from_user(&buf, ubuf, cnt))
-		return -EFAULT;
-
-	buf[cnt] = 0;
-
-	ret = kstrtoul(buf, 10, (unsigned long *)&val);
-
-	if (ret < 0)
-		return ret;
-
-	if (val == 1) {
-		monit_hang_flag = 1;
-		pr_debug("[hang_detect] enable ke.\n");
-	} else if (val == 0) {
-		monit_hang_flag = 0;
-		pr_debug("[hang_detect] disable ke.\n");
-	} else if (val == 2) {
-		reset_hang_info();
-		ShowStatus(0);
-	} else if (val == 3) {
-		reset_hang_info();
-		ShowStatus(1);
-	} else if (val == 4) {
-		hang_aee_warn = 0;
-		pr_info("[hang_detect] disable coredump.\n");
-	} else if (val == 5) {
-		hang_aee_warn = 2;
-		pr_info("[hang_detect] denable coredump.\n");
-	} else if (val > 10) {
-		show_native_bt_by_pid((int)val);
-	}
-
-	return cnt;
-}
-
-static const struct file_operations monitor_hang_fops = {
-	.open = monitor_hang_proc_open,
-	.write = monitor_hang_proc_write,
-	.read = seq_read,
-	.llseek = seq_lseek,
-	.release = single_release,
-};
-#endif
 /******************************************************************************
  * hang detect File operations
  *****************************************************************************/
@@ -310,11 +227,7 @@ static long monitor_hang_ioctl(struct file *file, unsigned int cmd,
 	if (cmd == AEEIOCTL_SET_HANG_REBOOT &&
 		(!strncmp(current->comm, "init", 4))) {
 		reboot_flag = true;
-#ifdef CONFIG_MTK_ENG_BUILD
-		hang_detect_counter = 3;
-#else
 		hang_detect_counter = 1;
-#endif
 		hd_timeout = 3;
 		pr_info("hang_detect: %s set reboot command.\n", current->comm);
 		return ret;
@@ -360,9 +273,6 @@ static int hang_detect_init(void);
 static int __init monitor_hang_init(void)
 {
 	int err = 0;
-#ifdef CONFIG_MTK_ENG_BUILD
-	struct proc_dir_entry *pe;
-#endif
 	/* bleow code is added by QHQ  for hang detect */
 	err = misc_register(&aed_wdt_RT_Monitor_dev);
 	if (unlikely(err)) {
@@ -372,11 +282,6 @@ static int __init monitor_hang_init(void)
 	hang_detect_init();
 	/* bleow code is added by QHQ  for hang detect */
 	/* end */
-#ifdef CONFIG_MTK_ENG_BUILD
-	pe = proc_create("monitor_hang", 0660, NULL, &monitor_hang_fops);
-	if (!pe)
-		return -ENOMEM;
-#endif
 	return err;
 }
 
@@ -1796,10 +1701,6 @@ static int hang_detect_thread(void *arg)
 	if (watchdog_thread_exist == false && reboot_flag == false)
 		aee_rr_rec_hang_detect_timeout_count(COUNT_ANDROID_REBOOT);
 #endif
-#ifdef CONFIG_MTK_ENG_BUILD
-					if (monit_hang_flag == 1) {
-					/* eng load can detect whether KE*/
-#endif
 						/* BUG(); */
 						show_kaslr();
 						mrdump_mini_add_hang_raw(
@@ -1816,9 +1717,6 @@ static int hang_detect_thread(void *arg)
 					mrdump_common_die(0,
 						AEE_REBOOT_MODE_HANG_DETECT,
 						"Hang Detect", &saved_regs);
-#endif
-#ifdef CONFIG_MTK_ENG_BUILD
-					}
 #endif
 				} else
 					Hang_Detect_first = true;
