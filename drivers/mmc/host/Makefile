@@ -97,7 +97,6 @@ ifeq ($(CONFIG_CB710_DEBUG),y)
 	CFLAGS-cb710-mmc	+= -DDEBUG
 endif
 
-obj-$(CONFIG_MMC_MTK_PRO)		+= mediatek/
 ifeq ($(CONFIG_MTK_EMMC_HW_CQ), y)
 ccflags-y += -I$(srctree)/drivers/mmc/core
 #ccflags-y += -I$(srctree)/drivers/mmc/host/mediatek/ComboA
