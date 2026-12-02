@@ -5,7 +5,7 @@ ifneq ($(KERNEL_OUT),)
     ccflags-y += -imacros $(KERNEL_OUT)/include/generated/autoconf.h
 endif
 
-CONN_COMMON_DIR ?= $(srctree)/drivers/misc/mediatek/connectivity/common
+CONN_COMMON_DIR ?= $(srctree)/drivers/misc/mediatek/connectivity/wmt
 
 # Force build fail on modpost warning
 KBUILD_MODPOST_FAIL_ON_WARNINGS := y

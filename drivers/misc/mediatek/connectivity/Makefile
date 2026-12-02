@@ -15,22 +15,27 @@
 # If KERNELRELEASE is defined, we've been invoked from the
 # kernel build system and can use its language.
 ifneq ($(KERNELRELEASE),)
-    subdir-ccflags-y += -I$(srctree)/
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include/clkbuf_v1
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include/clkbuf_v1/$(MTK_PLATFORM)
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat
-    subdir-ccflags-y += -I$(srctree)/drivers/mmc/core
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/eccci/$(MTK_PLATFORM)
-    subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/eccci/
-    subdir-ccflags-y += -I$(srctree)/drivers/pinctrl/mediatek/
+    ccflags-y += -I$(srctree)/
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include/clkbuf_v1
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/base/power/include/clkbuf_v1/$(MTK_PLATFORM)
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat
+    ccflags-y += -I$(srctree)/drivers/mmc/core
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/eccci/$(MTK_PLATFORM)
+    ccflags-y += -I$(srctree)/drivers/misc/mediatek/eccci/
+    ccflags-y += -I$(srctree)/drivers/pinctrl/mediatek/
 
     # Do Nothing, move to standalone repo
     MODULE_NAME := connadp
     obj-y += $(MODULE_NAME).o
     $(MODULE_NAME)-objs += common/connectivity_build_in_adapter.o
     $(MODULE_NAME)-objs += common/wmt_build_in_adapter.o
+
+    obj-$(CONFIG_MTK_COMBO) += wmt/
+    obj-$(CONFIG_MTK_COMBO) += bt/mt66xx/
+    obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/adaptor/
+    obj-$(CONFIG_MTK_COMBO_WIFI) += wlan/gen4m/
 
 
     # Do build-in for Makefile checking
