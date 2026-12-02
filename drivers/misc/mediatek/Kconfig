@@ -387,30 +387,4 @@ source "drivers/misc/mediatek/performance/Kconfig"
 source "drivers/misc/mediatek/debug_latch/Kconfig"
 source "drivers/misc/mediatek/systracker/Kconfig"
 
-config MTK_FD_LEAK_DETECT
-	bool "Enable MTK fd leak detection"
-	help
-	  This feature is for detecting fd leak.
-	  When kernel can not alloc fd, will print error information.
-	  This feature should be enbled only on Engineer load; User/Userdebug
-	  load should be enabled by demand.
-
-config MTK_FD_LEAK_SPECIFIC_DEBUG
-	bool "Specific demand in fd leak debug"
-	default n
-	help
-	  Specific demand in fd leak debug.
-	  Eg,
-	  For some specific processes, may need backtrace, coredump
-	  and other debug information.
-
-config MTK_FD_BAD_DEBUG
-	bool "help bad fd issue debug"
-	default n
-	help
-	  For debug some processes bad fd issue.
-	  Some processes may occur bad fd issue. For detecting
-	  this case, besides native backtrace, may need kernel
-	  backtrace and log on fd alloc/free.
-
 endmenu    # Misc
