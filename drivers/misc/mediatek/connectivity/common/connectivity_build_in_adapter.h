@@ -207,27 +207,6 @@ void connectivity_flush_dcache_area(void *addr, size_t len);
 void connectivity_arch_setup_dma_ops(struct device *dev, u64 dma_base, u64 size,
 				     struct iommu_ops *iommu, bool coherent);
 
-/*********************************************
- * copy from
- * kernel-3.18/include/linux/ftrace_event.h
- * kernel-4.4/include/linux/trace_events.h
- *
- * event_trace_printk()
- *********************************************/
-
-#define KERNEL_event_trace_printk(ip, fmt, args...)               \
-do {                                                              \
-	__trace_printk_check_format(fmt, ##args);                 \
-	KERNEL_tracing_record_cmdline(current);                   \
-	if (__builtin_constant_p(fmt)) {                          \
-		static const char *trace_printk_fmt               \
-		__attribute__((section("__trace_printk_fmt"))) =  \
-		__builtin_constant_p(fmt) ? fmt : NULL;           \
-		__trace_bprintk(ip, trace_printk_fmt, ##args);    \
-	} else                                                    \
-		__trace_printk(ip, fmt, ##args);                  \
-} while (0)
-
 /******************************************************************************
  * GPIO dump information
  ******************************************************************************/
