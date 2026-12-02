@@ -26,8 +26,6 @@
 
 #include <mt-plat/mtk_secure_api.h>
 
-#define VPU_TRACE_ENABLED
-
 /* #define BYPASS_M4U_DBG */
 
 #include "vpu_algo.h"
@@ -418,7 +416,6 @@ bool vpu_change_opp(struct vpu_core *vpu_core, int type)
 		vpu_core->state = VCT_VCORE_CHG;
 		mutex_unlock(&(vpu_core->state_mutex));
 		mutex_lock(&vpu_device->opp_mutex);
-		vpu_trace_begin("vcore:request");
 
 #ifdef ENABLE_PMQOS
 		switch (opps->vcore.index) {
@@ -437,7 +434,6 @@ bool vpu_change_opp(struct vpu_core *vpu_core, int type)
 			break;
 		}
 #endif
-		vpu_trace_end();
 
 		mutex_lock(&(vpu_core->state_mutex));
 		vpu_core->state = VCT_BOOTUP;
@@ -606,13 +602,10 @@ int vpu_enable_regulator_and_clock(struct vpu_core *vpu_core)
 
 	LOG_DBG("[vpu_%d] en_rc + (%d)\n", core,
 		vpu_device->is_power_debug_lock);
-	vpu_trace_begin("%s", __func__);
 
 	get_vcore_opp = vpu_get_hw_vcore_opp(vpu_core);
 	if (vpu_device->opps.vcore.index != get_vcore_opp)
 		adjust_vcore = true;
-
-	vpu_trace_begin("vcore:request");
 
 	if (adjust_vcore) {
 		LOG_DBG("[vpu_%d] en_rc wait for changing vcore opp", core);
@@ -652,7 +645,6 @@ int vpu_enable_regulator_and_clock(struct vpu_core *vpu_core)
 
 	}
 
-	vpu_trace_end();
 	if (ret) {
 		LOG_ERR("[vpu_%d]fail to request vcore, step=%d\n",
 				core, vpu_device->opps.vcore.index);
@@ -689,7 +681,6 @@ clk_on:
 	}
 
 out:
-	vpu_trace_end();
 	vpu_core->is_power_on = true;
 	vpu_core->force_change_vcore_opp = false;
 	vpu_core->force_change_dsp_freq = false;
