@@ -455,9 +455,6 @@ struct msdc_host {
 	struct msdc_save_para save_para; /* used when gate HCLK */
 	struct msdc_tune_para def_tune_para; /* default tune setting */
 	struct msdc_tune_para saved_tune_para; /* tune result of CMD21/CMD19 */
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	u32 tune_flag; /* flag defined for emmc window */
-#endif
 #ifdef CONFIG_PM_DEVFREQ
 	struct pm_qos_request pm_qos;
 #endif
@@ -472,27 +469,6 @@ struct msdc_host {
 	u32 pc_suspend;	/* suspend/resume count */
 	u32 cmd19_fail; /* cmd19 tune failed count */
 };
-
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-#define MMC_TUNE_FLAG_NONE      0x0
-#define MMC_TUNE_FLAG_RSP       0x1
-#define MMC_TUNE_FLAG_DAT       0x2
-#define MMC_TUNE_FLAG_RETUNE    0x4
-#define MMC_TUNE_FLAG_RSP_DAT   (MMC_TUNE_FLAG_RSP | MMC_TUNE_FLAG_DAT)
-
-#define NEED_TUNE_RSP(host)     (((host)->tune_flag & MMC_TUNE_FLAG_RSP) ? false : true)
-#define NEED_TUNE_DAT(host)     (((host)->tune_flag & MMC_TUNE_FLAG_DAT) ? false : true)
-#define NEED_TUNE_RSP_DAT(host) (((host)->tune_flag & MMC_TUNE_FLAG_RSP_DAT) ? false : true)
-#define SET_RSP_TUNED(host)     ((host)->tune_flag |= MMC_TUNE_FLAG_RSP)
-#define SET_DAT_TUNED(host)     ((host)->tune_flag |= MMC_TUNE_FLAG_DAT)
-#define SET_RSP_DAT_TUNED(host) do {                \
-	if ((host)->tune_flag == MMC_TUNE_FLAG_NONE) {  \
-		(host)->tune_flag |= MMC_TUNE_FLAG_RETUNE;  \
-	} else {                                        \
-		(host)->tune_flag |= MMC_TUNE_FLAG_RSP_DAT; \
-	}                                               \
-} while (0)
-#endif
 
 #define FILTER_INVALIDCMD(opcode) \
 ((opcode == MMC_SLEEP_AWAKE) || (opcode == MMC_SEND_EXT_CSD) || (opcode == MMC_BUS_TEST_W) \
@@ -1965,9 +1941,6 @@ static int msdc_tune_resp_data(struct mmc_host *mmc, u32 opcode)
 	u32 tune_reg = host->dev_comp->pad_tune_reg;
 	int err;
 	int i, j;
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	struct msdc_delay_phase debug_fall_delay = { 0, };
-#endif
 
 	sdr_set_field(host->base + MSDC_PATCH_BIT, MSDC_INT_DAT_LATCH_CK_SEL,
 		      host->latch_ck);
@@ -2003,11 +1976,7 @@ static int msdc_tune_resp_data(struct mmc_host *mmc, u32 opcode)
 	}
 	final_rise_delay = get_best_delay(host, rise_delay);
 	/* if rising edge has enough margin, then do not scan falling edge */
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if ((final_rise_delay.maxlen >= 12) && !NEED_TUNE_RSP_DAT(host))
-#else
 	if (final_rise_delay.maxlen >= 12)
-#endif
 		goto skip_fall;
 
 	sdr_set_bits(host->base + MSDC_IOCON, MSDC_IOCON_RSPL);
@@ -2036,11 +2005,6 @@ static int msdc_tune_resp_data(struct mmc_host *mmc, u32 opcode)
 			}
 		}
 	}
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if (NEED_TUNE_RSP_DAT(host))
-		debug_fall_delay = get_best_delay(host, fall_delay);
-	if (final_rise_delay.maxlen < 12)
-#endif
 		final_fall_delay = get_best_delay(host, fall_delay);
 
 skip_fall:
@@ -2090,15 +2054,6 @@ skip_fall:
 	}
 
 	dev_info(host->dev, "Final cmd/data pad delay: %x\n", final_delay);
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	/* dump the debug message of rise/fall window */
-	if (NEED_TUNE_RSP_DAT(host)) {
-		dev_info(host->dev, "[%d]CALIB_RSLT: rise 0x%x,%d/%d, fall 0x%x,%d/%d\n", mmc->index,
-			rise_delay, final_rise_delay.final_phase, final_rise_delay.maxlen,
-			fall_delay, debug_fall_delay.final_phase, debug_fall_delay.maxlen);
-		SET_RSP_DAT_TUNED(host);
-	}
-#endif
 	return final_delay == 0xff ? -EIO : 0;
 }
 
@@ -2113,9 +2068,6 @@ static int msdc_tune_response(struct mmc_host *mmc, u32 opcode)
 	u32 tune_reg = host->dev_comp->pad_tune_reg;
 	int cmd_err;
 	int i, j;
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	struct msdc_delay_phase debug_fall_delay = { 0, };
-#endif
 
 	if (mmc->ios.timing == MMC_TIMING_MMC_HS200 ||
 	    mmc->ios.timing == MMC_TIMING_UHS_SDR104)
@@ -2148,11 +2100,7 @@ static int msdc_tune_response(struct mmc_host *mmc, u32 opcode)
 	}
 	final_rise_delay = get_best_delay(host, rise_delay);
 	/* if rising edge has enough margin, then do not scan falling edge */
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if ((final_rise_delay.maxlen >= 12) && !NEED_TUNE_RSP(host))
-#else
 	if (final_rise_delay.maxlen >= 12)
-#endif
 		goto skip_fall;
 
 	sdr_set_bits(host->base + MSDC_IOCON, MSDC_IOCON_RSPL);
@@ -2178,11 +2126,6 @@ static int msdc_tune_response(struct mmc_host *mmc, u32 opcode)
 			}
 		}
 	}
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if (NEED_TUNE_RSP(host))
-		debug_fall_delay = get_best_delay(host, fall_delay);
-	if (final_rise_delay.maxlen < 12)
-#endif
 		final_fall_delay = get_best_delay(host, fall_delay);
 
 skip_fall:
@@ -2228,15 +2171,6 @@ skip_fall:
 		      internal_delay_phase.final_phase);
 skip_internal:
 	dev_dbg(host->dev, "Final cmd pad delay: %x\n", final_delay);
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	/* dump the debug message of rise/fall window, note that internal is meaningless for us */
-	if (NEED_TUNE_RSP(host)) {
-		dev_info(host->dev, "[%d]CALIB_CMD: rise 0x%x,%d/%d, fall 0x%x,%d/%d\n", mmc->index,
-			rise_delay, final_rise_delay.final_phase, final_rise_delay.maxlen,
-			fall_delay, debug_fall_delay.final_phase, debug_fall_delay.maxlen);
-		SET_RSP_TUNED(host);
-	}
-#endif
 	return final_delay == 0xff ? -EIO : 0;
 }
 
@@ -2298,9 +2232,6 @@ static int msdc_tune_data(struct mmc_host *mmc, u32 opcode)
 	u8 final_delay, final_maxlen;
 	u32 tune_reg = host->dev_comp->pad_tune_reg;
 	int i, ret;
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	struct msdc_delay_phase debug_fall_delay = { 0, };
-#endif
 
 	sdr_set_field(host->base + MSDC_PATCH_BIT, MSDC_INT_DAT_LATCH_CK_SEL,
 		      host->latch_ck);
@@ -2319,11 +2250,7 @@ static int msdc_tune_data(struct mmc_host *mmc, u32 opcode)
 	}
 	final_rise_delay = get_best_delay(host, rise_delay);
 	/* if rising edge has enough margin, then do not scan falling edge */
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if ((final_rise_delay.maxlen >= 12) && !NEED_TUNE_DAT(host))
-#else
 	if (final_rise_delay.maxlen >= 12)
-#endif
 		goto skip_fall;
 
 	sdr_set_bits(host->base + MSDC_IOCON, MSDC_IOCON_DSPL);
@@ -2339,11 +2266,6 @@ static int msdc_tune_data(struct mmc_host *mmc, u32 opcode)
 		if (!ret)
 			fall_delay |= (1 << i);
 	}
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	if (NEED_TUNE_DAT(host))
-		debug_fall_delay = get_best_delay(host, fall_delay);
-	if (final_rise_delay.maxlen < 12)
-#endif
 		final_fall_delay = get_best_delay(host, fall_delay);
 
 skip_fall:
@@ -2375,15 +2297,6 @@ skip_fall:
 	}
 
 	dev_dbg(host->dev, "Final pad delay: %x\n", final_delay);
-#ifdef CONFIG_MMC_TUNE_WINDOW_LOGS
-	/* dump the debug message of rise/fall window */
-	if (NEED_TUNE_DAT(host)) {
-		dev_info(host->dev, "[%d]CALIB_DAT: rise 0x%x,%d/%d, fall 0x%x,%d/%d\n", mmc->index,
-			rise_delay, final_rise_delay.final_phase, final_rise_delay.maxlen,
-			fall_delay, debug_fall_delay.final_phase, debug_fall_delay.maxlen);
-		SET_DAT_TUNED(host);
-	}
-#endif
 	return final_delay == 0xff ? -EIO : 0;
 }
 
