@@ -30,11 +30,7 @@ ccflags-y += -DION_HISTORY_RECORD
 obj-$(CONFIG_MTK_ION) += ion_history.o
 obj-$(CONFIG_MTK_ION) += ion_comm.o
 
-ifeq ($(CONFIG_MTK_ENG_BUILD), y)
-ccflags-y += -DION_RUNTIME_DEBUGGER=1
-else
 ccflags-y += -DION_RUNTIME_DEBUGGER=0
-endif
 
 ifeq ($(CONFIG_MTK_LEGACY_SECMEM_SUPPORT),y)
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/secmem
