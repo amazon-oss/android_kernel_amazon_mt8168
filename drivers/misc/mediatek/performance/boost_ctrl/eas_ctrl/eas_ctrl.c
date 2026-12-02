@@ -90,28 +90,14 @@ void ext_launch_start(void)
 {
 	pr_debug("ext_launch_start\n");
 	/*--feature start from here--*/
-#ifdef CONFIG_TRACING
-	perfmgr_trace_begin("ext_launch_start", 0, 1, 0);
-#endif
 	walt_mode(1);
-
-#ifdef CONFIG_TRACING
-	perfmgr_trace_end();
-#endif
 }
 
 void ext_launch_end(void)
 {
 	pr_debug("ext_launch_end\n");
 	/*--feature end from here--*/
-#ifdef CONFIG_TRACING
-	perfmgr_trace_begin("ext_launch_end", 0, 0, 1);
-#endif
 	walt_mode(0);
-
-#ifdef CONFIG_TRACING
-	perfmgr_trace_end();
-#endif
 }
 /************************/
 
@@ -233,7 +219,6 @@ int update_eas_boost_value(int kicker, int cgroup_idx, int value)
 
 	if (cgroup_idx < 0 || cgroup_idx >= NR_CGROUP) {
 		pr_debug("cgroup_idx:%d, error\n", cgroup_idx);
-		perfmgr_trace_printk("uclamp_min", "cgroup_idx >= NR_CGROUP\n");
 		return -1;
 	}
 
@@ -250,7 +235,6 @@ int update_eas_boost_value(int kicker, int cgroup_idx, int value)
 
 	/*ptr return error EIO:I/O error */
 	if (len < 0) {
-		perfmgr_trace_printk("cpu_ctrl", "return -EIO 1\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -276,7 +260,6 @@ int update_eas_boost_value(int kicker, int cgroup_idx, int value)
 	len += snprintf(msg + len, sizeof(msg) - len, "{%d} ", final_boost);
 	/*ptr return error EIO:I/O error */
 	if (len < 0) {
-		perfmgr_trace_printk("cpu_ctrl", "return -EIO 2\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -284,7 +267,6 @@ int update_eas_boost_value(int kicker, int cgroup_idx, int value)
 			policy_mask[cgroup_idx]);
 
 	if (len1 < 0) {
-		perfmgr_trace_printk("cpu_ctrl", "return -EIO 3\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -296,9 +278,6 @@ int update_eas_boost_value(int kicker, int cgroup_idx, int value)
 	if (log_enable)
 		pr_debug("%s\n", msg);
 
-#ifdef CONFIG_TRACING
-	perfmgr_trace_printk("eas_ctrl", msg);
-#endif
 	mutex_unlock(&boost_eas);
 
 	return current_boost_value[cgroup_idx];
@@ -321,7 +300,6 @@ int update_eas_uclamp_min(int kicker, int cgroup_idx, int value)
 
 	if (cgroup_idx < 0 || cgroup_idx >= NR_CGROUP) {
 		pr_debug("cgroup_idx:%d, error\n", cgroup_idx);
-		perfmgr_trace_printk("uclamp_min", "cgroup_idx >= NR_CGROUP\n");
 		return -1;
 	}
 
@@ -338,7 +316,6 @@ int update_eas_uclamp_min(int kicker, int cgroup_idx, int value)
 
 	/* ptr return error EIO:I/O error */
 	if (len < 0) {
-		perfmgr_trace_printk("uclamp_min", "return -EIO 1\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -361,7 +338,6 @@ int update_eas_uclamp_min(int kicker, int cgroup_idx, int value)
 
 	/*ptr return error EIO:I/O error */
 	if (len < 0) {
-		perfmgr_trace_printk("uclamp_min", "return -EIO 2\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -370,7 +346,6 @@ int update_eas_uclamp_min(int kicker, int cgroup_idx, int value)
 			uclamp_policy_mask[cgroup_idx]);
 
 	if (len1 < 0) {
-		perfmgr_trace_printk("uclamp_min", "return -EIO 3\n");
 		mutex_unlock(&boost_eas);
 		return -EIO;
 	}
@@ -382,9 +357,6 @@ int update_eas_uclamp_min(int kicker, int cgroup_idx, int value)
 	if (log_enable)
 		pr_debug("%s\n", msg);
 
-#ifdef CONFIG_TRACING
-	perfmgr_trace_printk("eas_ctrl (uclamp)", msg);
-#endif
 	mutex_unlock(&boost_eas);
 
 	return cur_uclamp_min[cgroup_idx];
