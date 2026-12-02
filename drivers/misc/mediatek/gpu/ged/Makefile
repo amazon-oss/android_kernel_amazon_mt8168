@@ -52,18 +52,9 @@ ccflags-y += -DMTK_GPU_DVFS
 ccflags-y += -DGED_DVFS_DEBUG_BUF
 #ccflags-y += -DGED_KPI_DEBUG
 
-VER := eng
-
-ifneq ($(CONFIG_MTK_ENG_BUILD),y)
-VER := user
 ifeq ($(CONFIG_MTK_ENABLE_GMO), y)
 ccflags-y += -DGED_LOG_SIZE_LIMITED
 ccflags-y += -DGED_BUFFER_LOG_DISABLE
-endif
-endif
-
-ifeq ($(VER),eng)
-ccflags-y += -DGED_DEBUG_IOCTL_LOCK
 endif
 
 ifeq ($(CONFIG_MTK_TINYSYS_SSPM_SUPPORT),y)
@@ -85,7 +76,7 @@ $(info $[GED]CONFIG_FPGA_EARLY_PORTING is [${CONFIG_FPGA_EARLY_PORTING}])
 endif
 
 ccflags-y += \
-    -include $(GED_TOP)/include/config_kernel_$(VER).h
+    -include $(GED_TOP)/include/config_kernel_user.h
 
 ccflags-y += \
     -I$(srctree)/include/ \

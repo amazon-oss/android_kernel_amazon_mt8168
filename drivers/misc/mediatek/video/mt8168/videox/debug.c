@@ -1258,7 +1258,7 @@ static void process_dbg_opt(const char *opt)
 			DDPMSG("dump_layer En %d\n", gCaptureWdmaLayerEnable);
 		}
 	} else if (strncmp(opt, "dump_rdma_layer:", 16) == 0) {
-#if defined(CONFIG_MTK_ENG_BUILD) || !defined(CONFIG_MTK_GMO_RAM_OPTIMIZE)
+#ifndef CONFIG_MTK_GMO_RAM_OPTIMIZE
 		if (strncmp(opt + 16, "on", 2) == 0) {
 			ret = sscanf(opt, "dump_rdma_layer:on,%d,%d\n",
 				     &gCapturePriLayerDownX,
@@ -1530,19 +1530,6 @@ static void process_dbg_opt(const char *opt)
 		} else
 			DISPERR("error to parse cmd %s\n", opt);
 	}
-
-#ifdef CONFIG_MTK_ENG_BUILD
-	if (strncmp(opt, "rdma_threshold:", 15) == 0) {
-		ret = sscanf(opt, "rdma_threshold:%d,%d,%d,%d,%d\n",
-			&dbg_ultlow, &dbg_ulthigh, &dbg_prehigh,
-			&dbg_urg_low, &dbg_urg_high);
-		if (ret != 5) {
-			DISPWARN("%d error to parse cmd %s\n", __LINE__, opt);
-			return;
-		}
-	}
- #endif
-
 }
 
 static void process_dbg_cmd(char *cmd)

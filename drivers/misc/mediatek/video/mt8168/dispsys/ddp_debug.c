@@ -291,44 +291,6 @@ static void process_dbg_opt(const char *opt)
 	int ret;
 	int buf_size_left = ARRAY_SIZE(dbg_buf) - strlen(dbg_buf) - 10;
 
-#ifdef CONFIG_MTK_ENG_BUILD
-	if (strncmp(opt, "get_reg", 7) == 0) {
-		unsigned long pa;
-		unsigned int *va;
-
-		ret = sscanf(opt, "get_reg:0x%lx\n", &pa);
-		if (ret != 1) {
-			snprintf(buf, 50, "error to parse cmd %s\n", opt);
-			return;
-		}
-		va = ioremap(pa, 4);
-		DDPMSG("get_reg: 0x%lx = 0x%08X\n", pa, DISP_REG_GET(va));
-		snprintf(buf, buf_size_left, "get_reg: 0x%lx = 0x%08X\n",
-			pa, DISP_REG_GET(va));
-		iounmap(va);
-		return;
-	}
-
-	if (strncmp(opt, "set_reg", 7) == 0) {
-		unsigned long pa;
-		unsigned int *va, val;
-
-		ret = sscanf(opt, "set_reg:0x%lx,0x%x\n", &pa, &val);
-		if (ret != 2) {
-			snprintf(buf, 50, "error to parse cmd %s\n", opt);
-			return;
-		}
-		va = ioremap(pa, 4);
-		DISP_CPU_REG_SET(va, val);
-		DDPMSG("set_reg: 0x%lx = 0x%08X(0x%x)\n",
-			pa, DISP_REG_GET(va), val);
-		snprintf(buf, buf_size_left, "set_reg: 0x%lx = 0x%08X(0x%x)\n",
-			pa, DISP_REG_GET(va), val);
-		iounmap(va);
-		return;
-	}
-#endif
-
 	if (strncmp(opt, "regr:", 5) == 0) {
 		char *p = (char *)opt + 5;
 		unsigned long addr;

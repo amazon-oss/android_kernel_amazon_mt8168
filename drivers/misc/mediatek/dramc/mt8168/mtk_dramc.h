@@ -22,10 +22,6 @@
 /* #define EMI_READY */
 #define PLAT_DBG_INFO_MANAGE
 
-#if defined(CONFIG_MTK_ENG_BUILD)
-/* #define DRAMC_MEMTEST_DEBUG_SUPPORT */
-#endif
-
 /* Registers define */
 #define PDEF_DRAMC0_CHA_REG_0E4	IOMEM((DRAMC_AO_CHA_BASE_ADDR + 0x00e4))
 #define PDEF_DRAMC0_CHA_REG_010	IOMEM((DRAMC_AO_CHA_BASE_ADDR + 0x0010))

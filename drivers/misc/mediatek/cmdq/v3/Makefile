@@ -49,11 +49,6 @@ ccflags-y += -DCMDQ_COMMON_ENG_SUPPORT
 endif
 
 ccflags-y += -DCMDQ_TEST_PROC
-ifeq ($(CONFIG_MTK_ENG_BUILD),y)
-ccflags-y += -DCMDQ_PROFILE_LOCK
-ccflags-y += -DCMDQ_DEBUG_LOOP_IRQ
-endif
-
 # secure path
 ifeq ($(or $(strip $(CONFIG_MTK_SEC_VIDEO_PATH_SUPPORT)), $(strip $(CONFIG_MTK_CAM_SECURITY_SUPPORT))),y)
 ifeq ($(CONFIG_TRUSTONIC_TEE_SUPPORT),y)
