@@ -31,8 +31,6 @@
 #include <linux/arm-smccc.h>
 #include <mt-plat/mtk_secure_api.h>
 
-#define VPU_TRACE_ENABLED
-
 /* #define BYPASS_M4U_DBG */
 
 #include "vpu_algo.h"
@@ -547,21 +545,6 @@ static void __MET_PACKET__(struct vpu_core *vpu_core, unsigned long long wclk,
 			sessid + 0x8000 * core, __str_desc, val);
 }
 
-static void dump_buf(void *ptr, int leng)
-{
-	int idx = 0;
-	unsigned short *usaddr;
-
-	for (idx = 0; idx < leng; idx += 16) {
-		usaddr = (unsigned short *)(ptr + idx);
-		vpu_trace_dump("%08x: %04x%04x %04x%04x %04x%04x %04x%04x,",
-			idx,
-			usaddr[0], usaddr[1], usaddr[2], usaddr[3],
-			usaddr[4], usaddr[5], usaddr[6], usaddr[7]
-		);
-	}
-}
-
 static int vpulog_clone_buffer(struct vpu_core *vpu_core, unsigned int addr,
 				unsigned int size, void *ptr)
 {
@@ -579,65 +562,42 @@ static int vpulog_clone_buffer(struct vpu_core *vpu_core, unsigned int addr,
 
 static bool vpulog_check_buff_ready(void *buf, int buf_len)
 {
-	if (VPUBUF_MARKER != *(unsigned short *)buf) {
-		/* front marker is invalid*/
-		vpu_trace_dump("Error front maker: %04x",
-		*(unsigned short *)buf);
+	if (VPUBUF_MARKER != *(unsigned short *)buf)
 		return false;
-	}
-	if (VPUBUF_MARKER != *(unsigned short *)(buf + buf_len - 2)) {
-		vpu_trace_dump("Error end maker: %04x",
-			*(unsigned short *)(buf + buf_len - 2));
+	if (VPUBUF_MARKER != *(unsigned short *)(buf + buf_len - 2))
 		return false;
-	}
 	return true;
 }
 
 static bool vpulog_check_packet_valid(struct vpulog_format_head_t *lft)
 {
-	if (lft->start_mark != VPULOG_START_MARKER) {
-		vpu_trace_dump("Error lft->start_mark: %02x", lft->start_mark);
+	if (lft->start_mark != VPULOG_START_MARKER)
 		return false;
-	}
-	if (lft->desc_len > 0x10) {
-		vpu_trace_dump("Error lft->desc_len: %02x", lft->desc_len);
+	if (lft->desc_len > 0x10)
 		return false;
-	}
 	return true;
 }
 
 static void vpu_log_parser(struct vpu_core *vpu_core, void *ptr, int buf_leng)
 {
-	struct vpu_device *vpu_device = vpu_core->vpu_device;
 	int idx = 0;
 	void *start_ptr = ptr;
 	int valid_len = 0;
 	struct vpulog_format_head_t *lft;
 	char trace_data[MX_LEN_STR_DESC];
 	int vpulog_format_header_size = sizeof(struct vpulog_format_head_t);
-	int core = vpu_core->core;
 
 	/*check buffer status*/
-	if (false == vpulog_check_buff_ready(start_ptr, buf_leng)) {
-		vpu_trace_dump("vpulog_check_buff_ready fail: %p %d",
-			ptr, buf_leng);
-		dump_buf(start_ptr, buf_leng);
+	if (false == vpulog_check_buff_ready(start_ptr, buf_leng))
 		return;
-	}
 
 	/* get valid length*/
 	valid_len = *(unsigned short *)(start_ptr + 2);
-	if (valid_len >= buf_leng) {
-		vpu_trace_dump("valid_len: %d large than buf_leng: %d",
-			valid_len, buf_leng);
+	if (valid_len >= buf_leng)
 		return;
-	}
 	/*data offset start after Marker,Length*/
 	idx += 4;
 
-	if (vpu_device->vpu_log_level > VpuLogThre_PERFORMANCE)
-		vpu_trace_begin("%s|vpu%d|@%p/%d",
-		__func__, core, ptr, buf_leng);
 	while (1) {
 		unsigned long long sys_t;
 		int packet_size = 0;
@@ -648,31 +608,16 @@ static void vpu_log_parser(struct vpu_core *vpu_core, void *ptr, int buf_leng)
 
 		lft = (struct vpulog_format_head_t *)(start_ptr + idx);
 		data_ptr = (start_ptr + idx) + vpulog_format_header_size;
-		if (false == vpulog_check_packet_valid(lft)) {
-			vpu_trace_dump("vpulog_check_packet_valid fail");
-			dump_buf(start_ptr, buf_leng);
+		if (false == vpulog_check_packet_valid(lft))
 			break;
-		}
 
 		/*calculate packet size: header + data + end_mark*/
 		packet_size = vpulog_format_header_size + lft->desc_len + 2;
-		if (idx + packet_size > valid_len) {
-			vpu_trace_dump(
-					"error length (idx: %d, packet_size: %d)",
-					idx, packet_size);
-			vpu_trace_dump("out of bound: valid_len: %d",
-			valid_len);
-			dump_buf(start_ptr, buf_leng);
+		if (idx + packet_size > valid_len)
 			break;
-		}
 
-		if (lft->desc_len > MX_LEN_STR_DESC) {
-			vpu_trace_dump(
-					"lft->desc_len(%d) > MX_LEN_STR_DESC(%d)",
-					lft->desc_len, MX_LEN_STR_DESC);
-			dump_buf(start_ptr, buf_leng);
+		if (lft->desc_len > MX_LEN_STR_DESC)
 			break;
-		}
 		memset(trace_data, 0x00, MX_LEN_STR_DESC);
 		if (lft->desc_len > 0) {
 			/*copy data buffer*/
@@ -690,8 +635,6 @@ static void vpu_log_parser(struct vpu_core *vpu_core, void *ptr, int buf_leng)
 		);
 		idx += packet_size;
 	}
-	if (vpu_device->vpu_log_level > VpuLogThre_PERFORMANCE)
-		vpu_trace_end();
 }
 
 static unsigned int addr_tran_vpu2apmcu(int core, unsigned int buf_addr)
@@ -718,7 +661,6 @@ out:
 
 static void vpu_dump_ftrace_workqueue(struct work_struct *work)
 {
-	struct vpu_device *vpu_device = NULL;
 	struct vpu_core *vpu_core = NULL;
 	unsigned int log_buf_size = 0x0;
 	struct my_ftworkQ_struct_t *my_work_core = container_of(work,
@@ -726,13 +668,9 @@ static void vpu_dump_ftrace_workqueue(struct work_struct *work)
 	struct list_head *entry;
 	struct vpu_log_reader_t *vlr;
 	void *ptr;
-	int core;
 
 	vpu_core = container_of(my_work_core, struct vpu_core,
 					ftrace_dump_work);
-	vpu_device = vpu_core->vpu_device;
-	if (vpu_device->vpu_log_level > VpuLogThre_PERFORMANCE)
-		vpu_trace_begin("VPU_LOG_ISR_BOTTOM_HALF");
 	/* protect area start */
 list_rescan:
 	spin_lock_irq(&(my_work_core->my_lock));
@@ -740,23 +678,15 @@ list_rescan:
 		vlr = list_entry(entry, struct vpu_log_reader_t, list);
 		if (vlr != NULL) {
 			log_buf_size = vlr->buf_size;
-			core = vlr->core;
-			vpu_trace_dump("%s %d addr/size/ptr: %08x/%08x/%p",
-					__func__, __LINE__, vlr->buf_addr,
-					vlr->buf_size, vlr->ptr);
 			ptr = vlr->ptr;
 			if (ptr) {
 				vpu_log_parser(vpu_core, ptr, log_buf_size);
 				kfree(ptr);
 				vlr->ptr = NULL;
-			} else {
-				vpu_trace_dump("my_work_core->ptr is NULL");
 			}
 			list_del(entry);
 			kfree(vlr);
 		} else {
-			vpu_trace_dump("%s %d vlr is null",
-				__func__, __LINE__);
 			list_del(entry);
 		}
 		spin_unlock_irq(&(my_work_core->my_lock));
@@ -764,8 +694,6 @@ list_rescan:
 	}
 	spin_unlock_irq(&(my_work_core->my_lock));
 	/* protect area end */
-	if (vpu_device->vpu_log_level > VpuLogThre_PERFORMANCE)
-		vpu_trace_end();
 }
 
 #define VPU_MOVE_WAKE_TO_BACK
@@ -787,7 +715,6 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 	/* INFO 17 was used to reply command done */
 	req_cmd = vpu_read_field(vpu_core->vpu_base, FLD_XTENSA_INFO17);
 	LOG_DBG("INFO17=0x%08x\n", req_cmd);
-	vpu_trace_dump("VPU%d_ISR_RECV|INFO17=0x%08x", core, req_cmd);
 	switch (req_cmd) {
 	case 0:
 		break;
@@ -800,15 +727,12 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 		/* in this case, we do nothing for */
 		/* cmd state control */
 		/* flow while device status is busy */
-			vpu_trace_dump("VPU%d VPU_REQ_DO_CHECK_STATE BUSY",
-			core);
 		} else {
 			/* other normal cases for cmd state control flow */
 			normal_check_done = 1;
 #ifndef VPU_MOVE_WAKE_TO_BACK
 			vpu_core->is_cmd_done = true;
 			wake_up_interruptible(&vpu_device->cmd_wait);
-			vpu_trace_dump("VPU%d VPU_REQ_DO_CHECK_STATE OK", core);
 #endif
 		}
 		break;
@@ -818,7 +742,6 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 	/* INFO18 was used to dump MET Log */
 	req_dump = vpu_read_field(vpu_core->vpu_base, FLD_XTENSA_INFO18);
 	LOG_DBG("INFO18=0x%08x\n", req_dump);
-	vpu_trace_dump("VPU%d_ISR_RECV|INFO18=0x%08x", core, req_dump);
 	/* dispatch interrupt by INFO18 */
 	switch (req_dump) {
 	case 0:
@@ -834,15 +757,6 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 			/* translate vpu address to apmcu */
 			apmcu_log_buf_ofst =
 			addr_tran_vpu2apmcu(core, log_buf_addr);
-			if (vpu_device->vpu_log_level
-				> VpuLogThre_PERFORMANCE) {
-				vpu_trace_dump(
-					"[vpu_%d] log buf/size(0x%08x/0x%08x)-> log_apmcu offset(0x%08x)",
-					core,
-					log_buf_addr,
-					log_buf_size,
-					apmcu_log_buf_ofst);
-			}
 			if (apmcu_log_buf_ofst == 0xFFFFFFFF) {
 				LOG_ERR(
 					"addr_tran_vpu2apmcu translate fail!\n");
@@ -851,11 +765,6 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 			/* in ISR we need use ATOMIC flag to alloc memory */
 			ptr = kmalloc(log_buf_size, GFP_ATOMIC);
 			if (ptr) {
-				if (vpu_device->vpu_log_level
-					> VpuLogThre_PERFORMANCE)
-					vpu_trace_begin(
-						"VPULOG_ISR_TOPHALF|VPU%d"
-						, core);
 					vpu_log_reader =
 						kmalloc(sizeof(
 						struct vpu_log_reader_t),
@@ -875,20 +784,9 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 						log_buf_size,
 						ptr);
 					/* clone buffer in isr*/
-					if (vpu_device->vpu_log_level
-						> VpuLogThre_PERFORMANCE)
-						vpu_trace_begin(
-							"VPULOG_CLONE_BUFFER|VPU%d|%08x/%u->%p",
-							core,
-							log_buf_addr,
-							log_buf_size,
-							ptr);
 					vpulog_clone_buffer(vpu_core,
 							apmcu_log_buf_ofst,
 							log_buf_size, ptr);
-					if (vpu_device->vpu_log_level
-						> VpuLogThre_PERFORMANCE)
-						vpu_trace_end();
 					/* dump_buf(ptr, log_buf_size); */
 
 				/* protect area start */
@@ -908,9 +806,6 @@ static int isr_common_handler(struct vpu_core *vpu_core)
 					LOG_ERR("vpu_log_reader alloc fail");
 					kfree(ptr);
 				}
-				if (vpu_device->vpu_log_level
-						> VpuLogThre_PERFORMANCE)
-					vpu_trace_end();
 			} else {
 				LOG_ERR("vpu buffer alloc fail");
 			}
@@ -936,7 +831,6 @@ info18_out:
 
 #ifdef VPU_MOVE_WAKE_TO_BACK
 	if (normal_check_done == 1) {
-		vpu_trace_dump("VPU%d VPU_REQ_DO_CHECK_STATE OK", core);
 		LOG_DBG("normal_check_done UNLOCK\n");
 		vpu_core->is_cmd_done = true;
 		wake_up_interruptible(&vpu_device->cmd_wait);
@@ -2034,7 +1928,6 @@ int vpu_hw_boot_sequence(struct vpu_core *vpu_core)
 	struct timespec end = {0};
 	uint64_t boot_latency = 0;
 
-	vpu_trace_begin("%s", __func__);
 	LOG_INF("[vpu_%d] boot-seq core(%d)\n", core, core);
 
 	ktime_get_ts(&start);
@@ -2133,7 +2026,6 @@ int vpu_hw_boot_sequence(struct vpu_core *vpu_core)
 	LOG_DBG("vpu dsp:running (%d/0x%x)\n", core,
 				vpu_read_field(vpu_core->vpu_base,
 						FLD_SRAM_CONFIGURE));
-	vpu_trace_begin("dsp:running");
 
 	/* RUN_STALL pull down */
 	VPU_CLR_BIT(ptr_ctrl, 23);
@@ -2147,7 +2039,6 @@ int vpu_hw_boot_sequence(struct vpu_core *vpu_core)
 	/* RUN_STALL pull up to avoid fake cmd */
 	VPU_SET_BIT(ptr_ctrl, 23);
 
-	vpu_trace_end();
 	if (ret) {
 		LOG_ERR("[vpu_%d] boot-up timeout , status(%d/%d), ret(%d)\n",
 			core,
@@ -2178,7 +2069,6 @@ int vpu_hw_boot_sequence(struct vpu_core *vpu_core)
 
 out:
 	unlock_command(vpu_core);
-	vpu_trace_end();
 	vpu_write_field(vpu_core->vpu_base, FLD_APMCU_INT, 1);
 
 	LOG_INF("[vpu_%d] hw_boot_sequence with clr INT-\n", core);
@@ -2232,7 +2122,6 @@ int vpu_hw_set_debug(struct vpu_core *vpu_core)
 	int core = vpu_core->core;
 
 	LOG_DBG("%s (%d)+\n", __func__, core);
-	vpu_trace_begin("%s", __func__);
 
 	lock_command(vpu_core);
 
@@ -2266,7 +2155,6 @@ int vpu_hw_set_debug(struct vpu_core *vpu_core)
 	LOG_DBG("vpu_set ok, running\n");
 
 	/* 2. trigger interrupt */
-	vpu_trace_begin("dsp:running");
 
 	/* RUN_STALL pull down*/
 	vpu_write_field(vpu_core->vpu_base, FLD_RUN_STALL, 0);
@@ -2283,7 +2171,6 @@ int vpu_hw_set_debug(struct vpu_core *vpu_core)
 
 	/* RUN_STALL pull up to avoid fake cmd */
 	vpu_write_field(vpu_core->vpu_base, FLD_RUN_STALL, 1);
-	vpu_trace_end();
 
 	/*3-additional. check vpu device/host version is matched or not*/
 	device_version = vpu_read_field(vpu_core->vpu_base, FLD_XTENSA_INFO20);
@@ -2343,7 +2230,6 @@ out:
 	/* to set vpu ftrace log */
 	ret = vpu_hw_set_log_option(vpu_core);
 #endif
-	vpu_trace_end();
 	LOG_INF("[vpu_%d] hw_set_debug - version check(0x%x/0x%x)\n",
 			core,
 			vpu_read_field(vpu_core->vpu_base, FLD_XTENSA_INFO20),
@@ -2515,7 +2401,6 @@ int vpu_boot_up(struct vpu_core *vpu_core, bool secure)
 	}
 	LOG_DBG("[vpu_%d] boot_up flag2\n", core);
 
-	vpu_trace_begin("%s", __func__);
 	mutex_lock(&(vpu_core->state_mutex));
 	vpu_core->state = VCT_BOOTUP;
 	mutex_unlock(&(vpu_core->state_mutex));
@@ -2574,7 +2459,6 @@ out:
 		}
 	}
 #endif
-	vpu_trace_end();
 	mutex_unlock(&vpu_core->power_mutex);
 
 #ifdef MTK_PERF_OBSERVER
@@ -2640,7 +2524,6 @@ int vpu_shut_down(struct vpu_core *vpu_core)
 	}
 #endif
 
-	vpu_trace_begin("%s", __func__);
 	ret = vpu_disable_regulator_and_clock(vpu_core);
 	if (ret) {
 		LOG_ERR("[vpu_%d]fail to disable regulator and clock\n", core);
@@ -2649,7 +2532,6 @@ int vpu_shut_down(struct vpu_core *vpu_core)
 
 	wake_up_interruptible(&vpu_device->waitq_change_vcore);
 out:
-	vpu_trace_end();
 	mutex_unlock(&vpu_core->power_mutex);
 	LOG_DBG("[vpu_%d] shutdown -\n", core);
 
@@ -2679,7 +2561,6 @@ int vpu_hw_load_algo(struct vpu_core *vpu_core, struct vpu_algo *algo)
 	if (vpu_core->current_algo == algo->id[core])
 		return 0;
 
-	vpu_trace_begin("%s(%d)", __func__, algo->id[core]);
 	ret = vpu_get_power(vpu_core, false);
 	if (ret) {
 		LOG_ERR("[vpu_%d]fail to get power!\n", core);
@@ -2731,7 +2612,6 @@ int vpu_hw_load_algo(struct vpu_core *vpu_core, struct vpu_algo *algo)
 				opps->apu_if.values[opps->apu_if.index]);
 
 	/* 2. trigger interrupt */
-	vpu_trace_begin("dsp:running");
 	LOG_DBG("[vpu_%d] dsp:running\n", core);
 
 	/* RUN_STALL down */
@@ -2744,7 +2624,6 @@ int vpu_hw_load_algo(struct vpu_core *vpu_core, struct vpu_algo *algo)
 
 	/* RUN_STALL pull up to avoid fake cmd */
 	vpu_write_field(vpu_core->vpu_base, FLD_RUN_STALL, 1);
-	vpu_trace_end();
 	if (ret) {
 		LOG_ERR("[vpu_%d] load_algo timeout, status(%d/%d), ret(%d)\n",
 				core,
@@ -2787,7 +2666,6 @@ out:
 		vpu_put_power(vpu_core, VPT_ENQUE_ON);
 	}
 
-	vpu_trace_end();
 	LOG_DBG("[vpu] %s -\n", __func__);
 	return ret;
 }
@@ -2800,7 +2678,6 @@ int vpu_hw_enque_request(struct vpu_core *vpu_core, struct vpu_request *request)
 
 	LOG_DBG("[vpu_%d/%d] eq + ", core, request->algo_id[core]);
 
-	vpu_trace_begin("%s(%d)", __func__, request->algo_id[core]);
 	ret = vpu_get_power(vpu_core, false);
 	if (ret) {
 		LOG_ERR("[vpu_%d]fail to get power!\n", core);
@@ -2855,7 +2732,6 @@ int vpu_hw_enque_request(struct vpu_core *vpu_core, struct vpu_request *request)
 
 	/* 2. trigger interrupt */
 
-	vpu_trace_begin("dsp:running");
 	LOG_DBG("[vpu] %s running... ", __func__);
 	#if defined(VPU_MET_READY)
 	MET_Events_Trace(vpu_device, 1, core, request->algo_id[core]);
@@ -2872,7 +2748,6 @@ int vpu_hw_enque_request(struct vpu_core *vpu_core, struct vpu_request *request)
 	/* RUN_STALL pull up to avoid fake cmd */
 	vpu_write_field(vpu_core->vpu_base, FLD_RUN_STALL, 1);
 
-	vpu_trace_end();
 	#if defined(VPU_MET_READY)
 	MET_Events_Trace(vpu_device, 0, core, request->algo_id[core]);
 	#endif
@@ -2920,7 +2795,6 @@ out:
 		vpu_put_power(vpu_core, VPT_ENQUE_ON);
 	}
 
-	vpu_trace_end();
 	LOG_DBG("[vpu] %s - (%d)", __func__, request->status);
 	return ret;
 }
@@ -2990,8 +2864,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 
 	/* algo loader if needed */
 	if (need_reload) {
-		vpu_trace_begin("[vpu_%d] hw_load_algo(%d)",
-						core, algo->id[core]);
 		lock_command(vpu_core);
 		vpu_utilization_compute_enter(vpu_core);
 		LOG_DBG("start to load algo\n");
@@ -3031,7 +2903,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 				opps->apu_if.values[opps->apu_if.index]);
 
 		/* 2. trigger interrupt */
-		vpu_trace_begin("[vpu_%d] dsp:load_algo running", core);
 		LOG_DBG("[vpu_%d] dsp:load_algo running\n", core);
 
 		if (vpu_device->vpu_log_level > Log_STATE_MACHINE) {
@@ -3088,8 +2959,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 				load_latency);
 		}
 
-		vpu_trace_end();
-
 		if (ret) {
 			request->status = VPU_REQ_STATUS_TIMEOUT;
 			LOG_ERR("[vpu_%d] %s, status(%d/%d), ret(%d)\n",
@@ -3116,13 +2985,9 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 		vpu_core->current_algo = algo->id[core];
 		vpu_utilization_compute_leave(vpu_core);
 		unlock_command(vpu_core);
-		vpu_trace_end();
 	}
 
 	/* d2d operation */
-	vpu_trace_begin("[vpu_%d] hw_processing_request(%d)",
-				core, request->algo_id[core]);
-
 	LOG_DBG("start to enque request\n");
 	lock_command(vpu_core);
 	vpu_utilization_compute_enter(vpu_core);
@@ -3163,7 +3028,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 				request->sett_length);
 
 	/* 2. trigger interrupt */
-	vpu_trace_begin("[vpu_%d] dsp:d2d running", core);
 	LOG_DBG("[vpu_%d] d2d running...\n", core);
 	#if defined(VPU_MET_READY)
 	MET_Events_Trace(vpu_device, 1, core, request->algo_id[core]);
@@ -3218,7 +3082,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 			(unsigned long)request->request_id, latency);
 	}
 
-	vpu_trace_end();
 	#if defined(VPU_MET_READY)
 	MET_Events_Trace(vpu_device, 0, core, request->algo_id[core]);
 	#endif
@@ -3266,7 +3129,6 @@ int vpu_hw_processing_request(struct vpu_core *vpu_core,
 out:
 	vpu_utilization_compute_leave(vpu_core);
 	unlock_command(vpu_core);
-	vpu_trace_end();
 out2:
 	if (ret) {
 		mutex_lock(&(vpu_core->state_mutex));
@@ -3315,7 +3177,6 @@ int vpu_hw_get_algo_info(struct vpu_core *vpu_core, struct vpu_algo *algo)
 	int i;
 	int core = vpu_core->core;
 
-	vpu_trace_begin("%s(%d)", __func__, algo->id[core]);
 	ret = vpu_get_power(vpu_core, false);
 	if (ret) {
 		LOG_ERR("[vpu_%d]fail to get power!\n", core);
@@ -3354,7 +3215,6 @@ int vpu_hw_get_algo_info(struct vpu_core *vpu_core, struct vpu_algo *algo)
 			vpu_core->work_buf->pa + ofs_sett_descs);
 
 	/* 2. trigger interrupt */
-	vpu_trace_begin("dsp:running");
 	LOG_DBG("[vpu] %s running...\n", __func__);
 
 	/* RUN_STALL pull down */
@@ -3364,7 +3224,6 @@ int vpu_hw_get_algo_info(struct vpu_core *vpu_core, struct vpu_algo *algo)
 	/* 3. wait until done */
 	ret = wait_command(vpu_core);
 	LOG_INF("[vpu_%d] VPU_CMD_GET_ALGO done\n", core);
-	vpu_trace_end();
 	if (ret) {
 		vpu_dump_mesg(NULL, vpu_core->vpu_device);
 		vpu_dump_register(NULL, vpu_core->vpu_device);
@@ -3427,7 +3286,6 @@ int vpu_hw_get_algo_info(struct vpu_core *vpu_core, struct vpu_algo *algo)
 out:
 	unlock_command(vpu_core);
 	vpu_put_power(vpu_core, VPT_ENQUE_ON);
-	vpu_trace_end();
 	LOG_DBG("[vpu] %s -\n", __func__);
 	return ret;
 }

@@ -10,11 +10,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
  */
-#define  MET_USER_EVENT_SUPPORT /*Turn met user event*/
-
 #include <linux/hrtimer.h>
 #include <linux/mutex.h>
-#include <mt-plat/met_drv.h>
 #include "vpu_cmn.h"
 #include "vpu_reg.h"
 #include "vpu_profile.h"
@@ -27,90 +24,6 @@
 
 
 #define DEFAULT_POLLING_PERIOD_NS (1000000)
-#define COUNTER_PID (0) /*(65535)*/ /*task_pid_nr(current)*/
-#define BEGINEND_PID (0) /*(65535)*/ /*task_pid_nr(current)*/
-#define ASYNCBEGINEND_PID (0) /*(65535)*/ /*task_pid_nr(current)*/
-
-
-
-/*
- * mini trace system
- * [KATRACE] mini trace system
- */
-#define KATRACE_MESSAGE_LENGTH 1024
-
-static noinline int tracing_mark_write(const char *buf)
-{
-	TRACE_PUTS(buf);
-	return 0;
-}
-
-/*
- * [KATRACE] Begin-End
- */
-#define KATRACE_BEGIN(name) katrace_begin_body(name)
-void katrace_begin_body(const char *name)
-{
-	char buf[KATRACE_MESSAGE_LENGTH];
-	int len = snprintf(buf, sizeof(buf), "B|%d|%s", BEGINEND_PID, name);
-
-	if (len >= (int) sizeof(buf)) {
-		LOG_DBG("Truncated name in %s: %s\n", __func__, name);
-		len = sizeof(buf) - 1;
-	}
-	tracing_mark_write(buf);
-}
-
-#define KATRACE_END() katrace_end()
-inline void katrace_end(void)
-{
-	tracing_mark_write("E");
-}
-
-
-#define WRITE_MSG(format_begin, format_end, pid, name, value) { \
-	char buf[KATRACE_MESSAGE_LENGTH]; \
-	int len = snprintf(buf, sizeof(buf), format_begin "%s" format_end, \
-		pid, name, value); \
-	if (len >= (int) sizeof(buf)) { \
-		/* Given the sizeof(buf), and all of the current format */ \
-		/* buffers, it is impossible for name_len to be < 0 if */ \
-		/* len >= sizeof(buf). */ \
-		int name_len = strlen(name) - (len - sizeof(buf)) - 1; \
-		/* Truncate the name to make the message fit. */ \
-		LOG_DBG("Truncated name in %s: %s\n", __func__, name); \
-		len = snprintf(buf, sizeof(buf), \
-			format_begin "%.*s" format_end, pid, \
-			name_len, name, value); \
-	} \
-	tracing_mark_write(buf); \
-}
-
-/*
- * [KATRACE] Counter Integer
- */
-#define KATRACE_INT(name, value) katrace_int_body(name, value)
-void katrace_int_body(const char *name, int32_t value)
-{
-	WRITE_MSG("C|%d|", "|%d", COUNTER_PID, name, value);
-}
-
-/*
- * [KATRACE] Async Begin-End
- */
-#define KATRACE_ASYNC_BEGIN(name, cookie) \
-	katrace_async_begin_body(name, cookie)
-void katrace_async_begin_body(const char *name, int32_t cookie)
-{
-	WRITE_MSG("S|%d|", "|%d", ASYNCBEGINEND_PID, name, cookie);
-}
-
-#define KATRACE_ASYNC_END(name, cookie) katrace_async_end_body(name, cookie)
-void katrace_async_end_body(const char *name, int32_t cookie)
-{
-	WRITE_MSG("F|%d|", "|%d", ASYNCBEGINEND_PID, name, cookie);
-}
-
 
 /*
  * VPU event based MET funcs

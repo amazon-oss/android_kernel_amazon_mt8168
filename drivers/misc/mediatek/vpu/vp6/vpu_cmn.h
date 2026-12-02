@@ -985,40 +985,5 @@ bool vpu_is_idle(struct vpu_core *vpu_core);
 
 #define vpu_aee(key, format, args...)
 #define vpu_aee_warn(key, format, args...)
-/* Performance Measure */
-#ifdef VPU_TRACE_ENABLED
-#include <linux/kallsyms.h>
-#include <linux/trace_events.h>
-#include <linux/preempt.h>
-static unsigned long __read_mostly vpu_tracing_writer;
-#define vpu_trace_begin(format, args...) \
-{ \
-	if (vpu_tracing_writer == 0) \
-		vpu_tracing_writer = \
-			kallsyms_lookup_name("tracing_mark_write"); \
-	preempt_disable(); \
-	event_trace_printk(vpu_tracing_writer, \
-			"B|%d|" format "\n", current->tgid, ##args); \
-	preempt_enable(); \
-}
-
-#define vpu_trace_end() \
-{ \
-	preempt_disable(); \
-	event_trace_printk(vpu_tracing_writer, "E\n"); \
-	preempt_enable(); \
-}
-#define vpu_trace_dump(format, args...) \
-{ \
-	preempt_disable(); \
-	event_trace_printk(vpu_tracing_writer, \
-	"MET_DUMP|" format "\n", ##args); \
-	preempt_enable(); \
-}
-#else
-#define vpu_trace_begin(...)
-#define vpu_trace_end()
-#define vpu_trace_dump(...)
-#endif
 
 #endif
