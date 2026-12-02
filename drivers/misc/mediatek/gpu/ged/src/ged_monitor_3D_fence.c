@@ -45,7 +45,6 @@ static unsigned int ged_monitor_3D_fence_debug;
 static unsigned int ged_monitor_3D_fence_disable;
 static unsigned int ged_monitor_3D_fence_switch;
 static unsigned int ged_smart_boost;
-static unsigned int ged_monitor_3D_fence_systrace;
 static unsigned long g_ul3DFenceDoneTime;
 
 struct GED_MONITOR_3D_FENCE {
@@ -221,4 +220,3 @@ int ged_monitor_3D_fence_get_count(void)
 module_param(ged_smart_boost, uint, 0644);
 module_param(ged_monitor_3D_fence_debug, uint, 0644);
 module_param(ged_monitor_3D_fence_disable, uint, 0644);
-module_param(ged_monitor_3D_fence_systrace, uint, 0644);
