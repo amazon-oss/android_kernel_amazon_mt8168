@@ -50,15 +50,6 @@ config MTK_LM_MODE
 	  more than 4GB DRAM mapping.
 	  If you are not sure about this, set n
 
-config MTK_BOUNCING_CHECK
-	bool "Enable bouncing buffer check"
-	default n
-	help
-	  In order to avoid misusing the DMA_MASK, an auto-check detection
-	  is hooked in kernel to check whether the DMA_MASK value is correct.
-	  This config can only be enabled for platforms which support Large DRAM.
-	  Must not be enabled for those platforms which only support 4GB DRAM.
-
 config MTK_LDVT
 	bool "MTK LDVT"
 	help
