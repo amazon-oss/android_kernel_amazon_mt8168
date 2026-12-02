@@ -75,9 +75,7 @@ static void mt_cache_flush_by_sf(void)
 	unsigned long flags;
 
 	spin_lock_irqsave(&cache_lock, flags);
-	trace_printk("[snoop] starts\n");
 	mt_secure_call(MTK_SIP_KERNEL_CACHE_FLUSH_BY_SF, 0, 0, 0, 0);
-	trace_printk("[snoop] done\n");
 	spin_unlock_irqrestore(&cache_lock, flags);
 }
 #endif
