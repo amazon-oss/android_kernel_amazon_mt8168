@@ -924,7 +924,6 @@ static int __mt6370_chgdet_handler(struct mt6370_pmu_charger_data *chg_data)
 			inform_psy = false;
 			goto out;
 		}
-		return 0;
 	}
 	chg_data->pwr_rdy = pwr_rdy;
 
