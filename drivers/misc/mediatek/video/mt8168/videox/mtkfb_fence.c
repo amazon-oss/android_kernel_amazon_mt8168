@@ -924,17 +924,9 @@ void mtkfb_release_fence(unsigned int session_id, unsigned int layer_id,
 			return;
 		}
 
-#ifdef DISP_SYSTRACE_BEGIN
-		DISP_SYSTRACE_BEGIN("releae_fence:id%d,layer%d,%s%d\n",
-			fence, layer_id, disp_session_mode_spy(session_id),
-			DISP_SESSION_DEV(session_id));
-#endif
 		timeline_inc(layer_info->timeline, num_fence);
 		layer_info->timeline_idx = fence;
 
-#ifdef DISP_SYSTRACE_END
-		DISP_SYSTRACE_END();
-#endif
 		if (num_fence >= 2)
 			DISPPR_FENCE(
 				"Warning, R/%s%d/L%d/timeline idx:%d/fence:%d\n",

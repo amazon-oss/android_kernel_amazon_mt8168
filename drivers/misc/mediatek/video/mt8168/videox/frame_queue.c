@@ -69,15 +69,8 @@ static int _do_wait_fence(struct sync_fence **src_fence, int session_id,
 	if (session_info)
 		dprec_start(&session_info->event_wait_fence, timeline,
 			fence_fd);
-#ifdef DISP_SYSTRACE_BEGIN
-	DISP_SYSTRACE_BEGIN("wait_fence:fd%d,layer%d,pf%d,idx%d\n",
-		fence_fd, timeline, present_idx, buf_idx);
-#endif
 	ret = sync_fence_wait(*src_fence, 1000);
 
-#ifdef DISP_SYSTRACE_END
-	DISP_SYSTRACE_END();
-#endif
 	if (session_info)
 		dprec_done(&session_info->event_wait_fence, present_idx, ret);
 
