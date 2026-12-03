@@ -42,7 +42,7 @@
 #include <linux/iommu.h>
 #endif
 #include "mtk_vcodec_mem.h"
-#include <uapi/linux/mtk_vcu_controls.h>
+#include "mtk_vcu_controls.h"
 #include "mtk_vcu.h"
 
 /*

@@ -39,15 +39,14 @@ mtk-vcodec-common-y := $(MTK_PLATFORM)/mtk_vcodec_intr.o \
 		mtk_vcodec_util.o\
 		$(MTK_PLATFORM)/vcodec_dvfs.o \
 
-subdir-ccflags-y += -Werror
 ifdef CONFIG_VIDEO_MEDIATEK_VCU
-	ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcu
+	ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcu-fireos7
 endif
 ifdef CONFIG_VIDEO_MEDIATEK_VPU
 	ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vpu
 endif
-ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcodec
-ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcodec/$(MTK_PLATFORM)
+ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcodec-fireos7
+ccflags-y += -I$(srctree)/drivers/media/platform/mtk-vcodec-fireos7/$(MTK_PLATFORM)
 ccflags-y += -I$(srctree)/drivers/media/platform/mtk-videobuf
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/smi
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/smi/variant

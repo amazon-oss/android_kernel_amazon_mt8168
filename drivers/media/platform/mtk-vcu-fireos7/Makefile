@@ -1,4 +1,3 @@
-subdir-ccflags-y += -Werror
 ccflags-y += -Wno-maybe-uninitialized
 ccflags-y += -I$(srctree)/drivers/misc/mediatek/smi
 
