@@ -2187,33 +2187,57 @@ int mtk_vcodec_enc_ctrls_setup(struct mtk_vcodec_ctx *ctx)
 			  1, 0);
 	v4l2_ctrl_new_std(handler, ops, V4L2_CID_MPEG_VIDEO_FORCE_KEY_FRAME, 0,
 			  0, 0, 0);
-	v4l2_ctrl_new_std(handler, ops, V4L2_CID_MPEG_VIDEO_ENABLE_TSVC,
-		      0, 1, 1, 0);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_HEADER_MODE,
 			V4L2_MPEG_VIDEO_HEADER_MODE_JOINED_WITH_1ST_FRAME, 0,
 			V4L2_MPEG_VIDEO_HEADER_MODE_SEPARATE);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_H264_PROFILE,
 				V4L2_MPEG_VIDEO_H264_PROFILE_HIGH, 0,
 				V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE);
-	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_H265_PROFILE,
-			       V4L2_MPEG_VIDEO_H265_PROFILE_MAIN, 0,
-			       V4L2_MPEG_VIDEO_H265_PROFILE_MAIN);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_MPEG4_PROFILE,
 			       V4L2_MPEG_VIDEO_MPEG4_PROFILE_SIMPLE, 0,
 			       V4L2_MPEG_VIDEO_MPEG4_PROFILE_SIMPLE);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_H264_LEVEL,
 			       V4L2_MPEG_VIDEO_H264_LEVEL_4_2, 0,
 			       V4L2_MPEG_VIDEO_H264_LEVEL_4_0);
-	v4l2_ctrl_new_std_menu(handler, ops,
-			       V4L2_CID_MPEG_VIDEO_H265_TIER_LEVEL,
-			       V4L2_MPEG_VIDEO_H265_LEVEL_MAIN_TIER_LEVEL_4, 0,
-			       V4L2_MPEG_VIDEO_H265_LEVEL_MAIN_TIER_LEVEL_4);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_MPEG4_LEVEL,
 		V4L2_MPEG_VIDEO_MPEG4_LEVEL_5,
 		0, V4L2_MPEG_VIDEO_MPEG4_LEVEL_0);
 	v4l2_ctrl_new_std_menu(handler, ops, V4L2_CID_MPEG_VIDEO_BITRATE_MODE,
 		V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
 		0, V4L2_MPEG_VIDEO_BITRATE_MODE_VBR);
+	memset(&cfg, 0, sizeof(cfg));
+	cfg.id = V4L2_CID_MPEG_VIDEO_ENABLE_TSVC;
+	cfg.type = V4L2_CTRL_TYPE_BOOLEAN;
+	cfg.name = "Video Encode TSVC";
+	cfg.min = 0;
+	cfg.max = 1;
+	cfg.step = 1;
+	cfg.def = 0;
+	cfg.ops = ops;
+	ctrl = v4l2_ctrl_new_custom(handler, &cfg, NULL);
+
+	memset(&cfg, 0, sizeof(cfg));
+	cfg.id = V4L2_CID_MPEG_VIDEO_H265_PROFILE;
+	cfg.type = V4L2_CTRL_TYPE_INTEGER;
+	cfg.name = "H265 Profile";
+	cfg.min = V4L2_MPEG_VIDEO_H265_PROFILE_MAIN;
+	cfg.max = V4L2_MPEG_VIDEO_H265_PROFILE_MAIN;
+	cfg.step = 1;
+	cfg.def = V4L2_MPEG_VIDEO_H265_PROFILE_MAIN;
+	cfg.ops = ops;
+	ctrl = v4l2_ctrl_new_custom(handler, &cfg, NULL);
+
+	memset(&cfg, 0, sizeof(cfg));
+	cfg.id = V4L2_CID_MPEG_VIDEO_H265_TIER_LEVEL;
+	cfg.type = V4L2_CTRL_TYPE_INTEGER;
+	cfg.name = "H265 Level";
+	cfg.min = 0;
+	cfg.max = V4L2_MPEG_VIDEO_H265_LEVEL_MAIN_TIER_LEVEL_4;
+	cfg.step = 1;
+	cfg.def = V4L2_MPEG_VIDEO_H265_LEVEL_MAIN_TIER_LEVEL_4;
+	cfg.ops = ops;
+	ctrl = v4l2_ctrl_new_custom(handler, &cfg, NULL);
+
 	memset(&cfg, 0, sizeof(cfg));
 	cfg.id = V4L2_CID_MPEG_MTK_ENCODE_SCENARIO;
 	cfg.type = V4L2_CTRL_TYPE_INTEGER;

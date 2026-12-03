@@ -19,8 +19,8 @@
 #include "vcodec_ipi_msg.h"
 
 #define MTK_MAX_DEC_CODECS_SUPPORT (128)
-#define DEC_MAX_FB_NUM VIDEO_MAX_FRAME
-#define DEC_MAX_BS_NUM VIDEO_MAX_FRAME
+#define DEC_MAX_FB_NUM 32
+#define DEC_MAX_BS_NUM 32
 
 /**
  * enum vdec_src_chg_type - decoder src change type
