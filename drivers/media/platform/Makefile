@@ -80,9 +80,15 @@ ccflags-y += -I$(srctree)/drivers/media/i2c
 
 obj-$(CONFIG_VIDEO_MEDIATEK_VPU)	+= mtk-vpu/
 
+ifeq ($(CONFIG_MTK_VCODEC_FIREOS7),y)
+obj-$(CONFIG_VIDEO_MEDIATEK_VCU)	+= mtk-vcu-fireos7/
+
+obj-$(CONFIG_VIDEO_MEDIATEK_VCODEC)	+= mtk-vcodec-fireos7/
+else
 obj-$(CONFIG_VIDEO_MEDIATEK_VCU)	+= mtk-vcu/
 
 obj-$(CONFIG_VIDEO_MEDIATEK_VCODEC)	+= mtk-vcodec/
+endif
 obj-$(CONFIG_VB2_MEDIATEK_DMA_CONTIG)	+= mtk-videobuf/
 
 obj-$(CONFIG_VIDEO_MEDIATEK_MDP)	+= mtk-mdp/

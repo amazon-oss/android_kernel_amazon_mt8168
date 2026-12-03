@@ -289,6 +289,14 @@ config VIDEO_MEDIATEK_VCODEC
 	    To compile this driver as a module, choose M here: the
 	    module will be called mtk-vcodec
 
+config MTK_VCODEC_FIREOS7
+	bool "Build the FireOS 7 video codec drivers"
+	depends on VIDEO_MEDIATEK_VCODEC
+	help
+	  Build mtk-vcu and mtk-vcodec from mtk-vcu-fireos7/ and
+	  mtk-vcodec-fireos7/, the onyx FireOS 7 copies, instead of the
+	  FireOS 8 ones. Their IPI and V4L2 ABI matches the FireOS 7 vpud.
+
 config VIDEO_MEDIATEK_WARP
 	tristate "Mediatek warp driver"
 	depends on MTK_IOMMU || COMPILE_TEST
