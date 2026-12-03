@@ -16,7 +16,7 @@
 #define MTK_VCODEC_MEM_H
 
 #include <media/videobuf2-dma-contig.h>
-#include <uapi/linux/mtk_vcu_controls.h>
+#include "mtk_vcu_controls.h"
 #include <linux/slab.h>
 #include <asm/cacheflush.h>
 
