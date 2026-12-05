@@ -447,6 +447,13 @@ static long ion_sys_cache_sync(struct ion_client *client,
 	buffer = kernel_handle->buffer;
 	sync_size = param->size;
 
+	if (sync_type == ION_CACHE_CLEAN_ALL ||
+	    sync_type == ION_CACHE_INVALID_ALL ||
+	    sync_type == ION_CACHE_FLUSH_ALL) {
+		sync_type = ION_CACHE_FLUSH_BY_RANGE;
+		sync_size = 0;
+	}
+
 	switch (sync_type) {
 	case ION_CACHE_CLEAN_BY_RANGE:
 	case ION_CACHE_INVALID_BY_RANGE:
