@@ -17,7 +17,11 @@
 #define CMDQ_SEC_SHARED_RESET_CNT		0x308
 
 /* commanad buffer & metadata */
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+#define CMDQ_TZ_CMD_BLOCK_SIZE	 (32 * 1024)
+#else
 #define CMDQ_TZ_CMD_BLOCK_SIZE	 (79 * 1024)
+#endif
 
 #define CMDQ_IWC_MAX_CMD_LENGTH (CMDQ_TZ_CMD_BLOCK_SIZE / 4)
 
@@ -41,6 +45,11 @@
 
 #define CMDQ_SEC_DATA_SIZE_1	(0x2000)	/* 8k */
 #define CMDQ_SEC_DATA_SIZE_2	(0x2000)	/* 8k */
+
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+#define CMDQ_SEC_FIREOS7_ISP_CQ_SIZE	(0x10000)
+#define CMDQ_SEC_FIREOS7_ISP_TILE_SIZE	(0x40000)
+#endif
 
 enum CMDQ_IWC_ADDR_METADATA_TYPE {
 	CMDQ_IWC_H_2_PA = 0, /* sec handle to sec PA */
@@ -184,12 +193,20 @@ struct iwcCmdqMetadata_t {
 	struct iwcCmdqAddrMetadata_t addrList[CMDQ_IWC_MAX_ADDR_LIST_LENGTH];
 
 	uint64_t enginesNeedDAPC;
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+	uint64_t enginesDisableDAPC;
+	uint64_t enginesNeedPortSecurity;
+	uint64_t enginesDisablePortSecurity;
+
+	uint32_t secMode;
+#else
 	uint64_t enginesNeedPortSecurity;
 #ifdef CONFIG_MTK_IN_HOUSE_TEE_SUPPORT
 	uint64_t enginesDisableDAPC;
 	uint64_t enginesDisablePortSecurity;
 
 	uint32_t secMode;
+#endif
 #endif
 };
 
@@ -278,6 +295,18 @@ struct iwcCmdqCommand_t {
 	/* metadata */
 	struct iwcCmdqMetadata_t metadata;
 
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+	struct iwcCmdqSecIspMeta isp_metadata;
+
+	uint32_t isp_cq_desc[CMDQ_SEC_FIREOS7_ISP_CQ_SIZE / sizeof(uint32_t)];
+	uint32_t isp_cq_desc_size;
+	uint32_t isp_cq_virt[CMDQ_SEC_ISP_VIRT_SIZE / sizeof(uint32_t)];
+	uint32_t isp_cq_virt_size;
+	uint32_t isp_tile[CMDQ_SEC_FIREOS7_ISP_TILE_SIZE / sizeof(uint32_t)];
+	uint32_t isp_tile_size;
+
+	uint64_t hNormalTask;
+#else
 	/* client extension bits */
 	uint64_t extension;
 	uint64_t readback_pa;
@@ -289,6 +318,7 @@ struct iwcCmdqCommand_t {
 	uint32_t mdp_extension;
 	struct readback_engine readback_engs[CMDQ_MAX_READBACK_ENG];
 	uint32_t readback_cnt;
+#endif
 
 };
 
@@ -353,9 +383,13 @@ struct iwcCmdqMessage_t {
 	struct iwcCmdqDebugConfig_t debug;
 	struct iwcCmdqSecStatus_t secStatus;
 
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+	bool iwcMegExAvailable;
+#else
 	uint8_t cmdq_id;
 	uint8_t iwcex_available;
 	uint32_t metaex_type;
+#endif
 };
 
 struct iwcCmdqMessageEx_t {

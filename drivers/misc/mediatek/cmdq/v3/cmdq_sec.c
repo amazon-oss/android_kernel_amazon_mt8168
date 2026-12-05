@@ -149,6 +149,14 @@ const u32 isp_iwc_buf_size[] = {
 	.sz = &(iwc_ex->isp.name##_size), \
 }
 
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+#define CMDQ_IWC_EX_AVAILABLE(iwc, idx) \
+	((idx) == CMDQ_IWC_MSG1 && (iwc)->iwcMegExAvailable)
+#else
+#define CMDQ_IWC_EX_AVAILABLE(iwc, idx) \
+	((iwc)->iwcex_available & (1 << (idx)))
+#endif
+
 void cmdq_sec_thread_irq_handler(struct cmdq *cmdq,
 	struct cmdq_sec_thread *thread);
 
@@ -343,6 +351,59 @@ static u64 cmdq_sec_get_secure_engine(u64 engine_flags)
 	return engine_flags_sec;
 }
 
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+static void cmdq_sec_fill_isp_meta(struct cmdqRecStruct *task,
+	struct iwcCmdqMessage_t *iwc)
+{
+	u32 i;
+	struct iwc_meta_buf {
+		u32 *va;
+		u32 max;
+	} bufs[] = {
+		{ iwc->command.isp_cq_desc, sizeof(iwc->command.isp_cq_desc) },
+		{ iwc->command.isp_cq_virt, sizeof(iwc->command.isp_cq_virt) },
+		{ iwc->command.isp_tile, sizeof(iwc->command.isp_tile) },
+	};
+
+	if (!task->secData.ispMeta.ispBufs[0].size ||
+		!task->secData.ispMeta.ispBufs[1].size ||
+		!task->secData.ispMeta.ispBufs[2].size) {
+		memset(&iwc->command.isp_metadata, 0,
+			sizeof(iwc->command.isp_metadata));
+		iwc->iwcMegExAvailable = false;
+		return;
+	}
+
+	iwc->iwcMegExAvailable = true;
+
+	if (sizeof(iwc->command.isp_metadata) !=
+		sizeof(task->secData.ispMeta)) {
+		CMDQ_AEE("CMDQ",
+			"isp meta struct not match %zu to %zu\n",
+			sizeof(iwc->command.isp_metadata),
+			sizeof(task->secData.ispMeta));
+		return;
+	}
+
+	memcpy(&iwc->command.isp_metadata, &task->secData.ispMeta,
+		sizeof(iwc->command.isp_metadata));
+
+	for (i = 0; i < ARRAY_SIZE(bufs); i++) {
+		if (!task->secData.ispMeta.ispBufs[i].va)
+			continue;
+		if (task->secData.ispMeta.ispBufs[i].size > bufs[i].max) {
+			CMDQ_ERR("isp buf %u size:%llu max:%u\n",
+				i, task->secData.ispMeta.ispBufs[i].size,
+				bufs[i].max);
+			continue;
+		}
+
+		memcpy(bufs[i].va, CMDQ_U32_PTR(
+			task->secData.ispMeta.ispBufs[i].va),
+			task->secData.ispMeta.ispBufs[i].size);
+	}
+}
+#else
 static void cmdq_sec_fill_client_meta(struct cmdqRecStruct *task,
 	struct iwcCmdqMessage_t *iwc, struct iwcCmdqMessageEx_t *iwc_ex)
 {
@@ -421,6 +482,7 @@ static void cmdq_sec_fill_isp_cq_meta(struct cmdqRecStruct *task,
 			task->secData.ispMeta.ispBufs[i].size);
 	}
 }
+#endif
 
 s32 cmdq_sec_fill_iwc_command_msg_unlocked(
 	s32 iwc_cmd, void *task_ptr, s32 thread, void *iwc_ptr,
@@ -486,6 +548,9 @@ s32 cmdq_sec_fill_iwc_command_msg_unlocked(
 		return -EFAULT;
 	}
 
+#ifdef CONFIG_MTK_CMDQ_SEC_FIREOS7
+	cmdq_sec_fill_isp_meta(task, iwc);
+#else
 	memset(iwcex, 0x0, sizeof(*iwcex));
 	memset(iwcex2, 0x0, sizeof(*iwcex2));
 
@@ -496,6 +561,7 @@ s32 cmdq_sec_fill_iwc_command_msg_unlocked(
 		cmdq_sec_fill_client_meta(task, iwc, iwcex);
 	else
 		cmdq_sec_fill_isp_cq_meta(task, iwc, iwcex, iwcex2);
+#endif
 
 	if (thread == CMDQ_INVALID_THREAD) {
 		/* relase resource, or debug function will go here */
@@ -513,9 +579,11 @@ s32 cmdq_sec_fill_iwc_command_msg_unlocked(
 	iwc->command.engineFlag = cmdq_sec_get_secure_engine(task->engineFlag);
 	iwc->command.hNormalTask = 0LL | ((unsigned long)task);
 
+#ifndef CONFIG_MTK_CMDQ_SEC_FIREOS7
 	/* assign extension and read back parameter */
 	iwc->command.extension = task->secData.extension;
 	iwc->command.readback_pa = task->reg_values_pa;
+#endif
 
 	last_buf = list_last_entry(&task->pkt->buf, typeof(*last_buf),
 		list_entry);
@@ -931,8 +999,8 @@ static s32 cmdq_sec_send_context_session_message(
 		if (!mtee)
 			status = cmdq_sec_execute_session(
 				&handle->tee, iwc_command, 3 * 1000,
-				iwc->iwcex_available & (1 << CMDQ_IWC_MSG1),
-				iwc->iwcex_available & (1 << CMDQ_IWC_MSG2));
+				CMDQ_IWC_EX_AVAILABLE(iwc, CMDQ_IWC_MSG1),
+				CMDQ_IWC_EX_AVAILABLE(iwc, CMDQ_IWC_MSG2));
 #endif
 #ifdef CMDQ_SECURE_MTEE_SUPPORT
 		if (mtee) {
@@ -946,8 +1014,8 @@ static s32 cmdq_sec_send_context_session_message(
 			}
 			status = cmdq_sec_mtee_execute_session(
 				&handle->mtee, iwc_command, 3 * 1000,
-				iwc->iwcex_available & (1 << CMDQ_IWC_MSG1),
-				iwc->iwcex_available & (1 << CMDQ_IWC_MSG2));
+				CMDQ_IWC_EX_AVAILABLE(iwc, CMDQ_IWC_MSG1),
+				CMDQ_IWC_EX_AVAILABLE(iwc, CMDQ_IWC_MSG2));
 		}
 #endif
 		if (status) {

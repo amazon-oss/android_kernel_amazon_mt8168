@@ -6,6 +6,14 @@ config MTK_CMDQ_V3
 	  and notify caller configuration is done.
 	  Especially for display/MDP.
 
+config MTK_CMDQ_SEC_FIREOS7
+	bool "Use the FireOS 7 CMDQ secure world interface"
+	depends on MTK_CMDQ_V3 && MTK_IN_HOUSE_TEE_SUPPORT
+	help
+	  Lay out the CMDQ secure world messages the way the onyx FireOS 7
+	  CMDQ trusted application expects them, instead of the FireOS 8
+	  layout. Secure display and MDP tasks are rejected otherwise.
+
 config MTK_CMDQ
 	bool "MediaTek CMDQ Support"
 	help
