@@ -237,7 +237,7 @@ static void check_invalid_charger(struct charger_manager *info)
 	int ret;
 	int bak_cur, bak_mivr, bak_iusb;
 
-	if (info->invalid_charger_det_done)
+	if (info->invalid_charger_det_done || info->disable_invalid_charger_det)
 		return;
 
 	charger_dev_get_charging_current(info->chg1_dev, &bak_cur);

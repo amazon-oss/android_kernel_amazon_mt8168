@@ -466,6 +466,7 @@ struct charger_manager {
 	bool vbus_recovery_from_uvlo;
 
 	/* For invalid charger det */
+	bool disable_invalid_charger_det;
 	bool invalid_charger_det_done;
 	struct switch_dev invalid_charger;
 

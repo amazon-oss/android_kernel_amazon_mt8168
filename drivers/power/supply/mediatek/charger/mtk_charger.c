@@ -2381,6 +2381,8 @@ static int mtk_charger_parse_dt(struct charger_manager *info,
 	info->enable_pe_4 = of_property_read_bool(np, "enable_pe_4");
 	info->enable_type_c = of_property_read_bool(np, "enable_type_c");
 	info->dcap_support = of_property_read_bool(np, "dcap_support");
+	info->disable_invalid_charger_det =
+		of_property_read_bool(np, "disable_invalid_charger_det");
 
 	info->enable_hv_charging = true;
 
