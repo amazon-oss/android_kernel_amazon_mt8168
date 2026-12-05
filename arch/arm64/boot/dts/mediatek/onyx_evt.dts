@@ -2037,6 +2037,7 @@ ROOT_NODE {
 	top_off_difference_full_cv = <2500>; /* 25% */
 	normal_difference_full_cv = <500>; /* 5% */
 	thermal_throttling_by_psy;
+	disable_invalid_charger_det;
 	/* Power detection for HW AICL */
 	power_detection_en;
 	aicl_trigger_iusb = <3000000>;		/* uA */
