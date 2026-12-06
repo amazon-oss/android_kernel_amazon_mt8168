@@ -1342,12 +1342,6 @@ void mtk_charger_int_handler(void)
 	_wake_up_charger(pinfo);
 }
 
-static void reset_invalid_charger_state(struct charger_manager *info)
-{
-	info->invalid_charger_det_done = false;
-	switch_set_state(&info->invalid_charger, 0);
-}
-
 static void reset_dpm_eoc_state(struct charger_manager *info)
 {
 	info->dpm_disable_charging = false;
@@ -1504,7 +1498,6 @@ static int mtk_charger_plug_in(struct charger_manager *info,
 	info->safety_timeout = false;
 	info->vbusov_stat = false;
 
-	reset_invalid_charger_state(info);
 	bat_eoc_protect_handle_plug_state(info, true);
 
 	chr_err("mtk_is_charger_on plug in, type:%d\n", chr_type);
@@ -1533,7 +1526,6 @@ static int mtk_charger_plug_out(struct charger_manager *info)
 	pdata1->input_current_limit_by_aicl = -1;
 	pdata2->disable_charging_count = 0;
 	bat_eoc_protect_handle_plug_state(info, false);
-	reset_invalid_charger_state(info);
 
 	if (info->plug_out != NULL)
 		info->plug_out(info);
@@ -1973,20 +1965,17 @@ static void charger_check_status(struct charger_manager *info)
 		charging = false;
 	if (info->dpm_disable_charging)
 		charging = false;
-	if (switch_get_state(&info->invalid_charger))
-		charging = false;
 
 stop_charging:
 	mtk_battery_notify_check(info);
 
-	chr_err("%s: tmp:%d (jeita:%d sm:%d cv:%d en:%d) (sm:%d) en:%d c:%d s:%d b:%d ov:%d e:%d d:%d i:%d %d %d\n",
+	chr_err("%s: tmp:%d (jeita:%d sm:%d cv:%d en:%d) (sm:%d) en:%d c:%d s:%d b:%d ov:%d e:%d d:%d %d %d\n",
 		__func__,
 		temperature, info->enable_sw_jeita, info->sw_jeita.sm,
 		info->sw_jeita.cv, info->sw_jeita.charging, thermal->sm,
 		charging, info->cmd_discharging, info->safety_timeout,
 		info->bcm_flag, info->vbusov_stat, info->bat_eoc_protect,
-		info->dpm_disable_charging, switch_get_state(&info->invalid_charger),
-		info->can_charging, charging);
+		info->dpm_disable_charging, info->can_charging, charging);
 
 	if (charging != info->can_charging)
 		_charger_manager_enable_charging(info->chg1_consumer,
@@ -3881,14 +3870,6 @@ static int mtk_charger_probe(struct platform_device *pdev)
 
 	pinfo->bcm_flag = BCM_FLAG_NONE;
 	mtk_charger_init_timer(info);
-
-	info->invalid_charger.name = "invalid_charger";
-	info->invalid_charger.state = 0;
-	ret = switch_dev_register(&info->invalid_charger);
-	if (ret) {
-		pr_err("%s: switch_dev_register fail: %d\n", __func__, ret);
-		return ret;
-	}
 
 	kthread_run(charger_routine_thread, info, "charger_thread");
 

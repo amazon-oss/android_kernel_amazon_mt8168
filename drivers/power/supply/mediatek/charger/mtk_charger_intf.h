@@ -465,10 +465,6 @@ struct charger_manager {
 	int vbus_state;
 	bool vbus_recovery_from_uvlo;
 
-	/* For invalid charger det */
-	bool invalid_charger_det_done;
-	struct switch_dev invalid_charger;
-
 	/* For INDPM mode workround */
 	bool dpm_disable_charging;
 	int soc_exit_dpm_eoc;
