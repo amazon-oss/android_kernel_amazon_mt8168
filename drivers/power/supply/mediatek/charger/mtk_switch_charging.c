@@ -225,55 +225,6 @@ skip:
 	return 0;
 }
 
-#define CHECK_INVILID_CHARGER_IUSB 300000
-#define CHECK_USB_POWER_LIMIT_STATE_PHASE 200
-#define CHECK_INVILID_CHARGER_CHG_CURRENT 1000000
-#define CHECK_INVILID_CHARGER_MIVR 4500000
-static void check_invalid_charger(struct charger_manager *info)
-{
-	bool vdpm = false;
-	bool idpm = false;
-	int vbus_uv;
-	int ret;
-	int bak_cur, bak_mivr, bak_iusb;
-
-	if (info->invalid_charger_det_done)
-		return;
-
-	charger_dev_get_charging_current(info->chg1_dev, &bak_cur);
-	charger_dev_get_mivr(info->chg1_dev, &bak_mivr);
-	charger_dev_get_input_current(info->chg1_dev, &bak_iusb);
-	pr_info("%s: bak_cur %d, bak_mivr %d, bak_iusb %d\n",
-		__func__, bak_cur, bak_mivr, bak_iusb);
-
-	charger_dev_set_mivr(info->chg1_dev, CHECK_INVILID_CHARGER_MIVR);
-	charger_dev_set_input_current(info->chg1_dev, CHECK_INVILID_CHARGER_IUSB);
-	charger_dev_set_charging_current(info->chg1_dev,
-		CHECK_INVILID_CHARGER_CHG_CURRENT);
-	msleep(CHECK_USB_POWER_LIMIT_STATE_PHASE);
-	ret = charger_dev_get_indpm_state(info->chg1_dev, &vdpm, &idpm);
-	vbus_uv = battery_get_vbus() * 1000;
-
-	charger_dev_dump_registers(info->chg1_dev);
-	pr_info("%s: aicl %d, vbus %d, vdpm %d, idpm %d\n",
-		__func__, CHECK_INVILID_CHARGER_IUSB, vbus_uv, vdpm, idpm);
-
-	if (ret != -ENOTSUPP && vdpm) {
-		pr_err("%s: invalid charger for vdpm set\n", __func__);
-		switch_set_state(&info->invalid_charger, 1);
-	}
-	if (vbus_uv < CHECK_INVILID_CHARGER_MIVR) {
-		pr_err("%s: invalid charger for vbus lower than %d\n",
-			__func__, info->sw_aicl.aicl_vbus_valid);
-		switch_set_state(&info->invalid_charger, 1);
-	}
-	info->invalid_charger_det_done = true;
-
-	charger_dev_set_charging_current(info->chg1_dev, bak_cur);
-	charger_dev_set_mivr(info->chg1_dev, bak_mivr);
-	charger_dev_set_input_current(info->chg1_dev, bak_iusb);
-}
-
 #if defined(CONFIG_SW_AICL_SUPPORT)
 static bool aicl_check_vbus_valid(struct charger_manager *info)
 {
@@ -354,8 +305,6 @@ static void swchg_select_charging_current_limit(struct charger_manager *info)
 	wireless_charger_dev_get_online(get_charger_by_name("wireless_chg"), &wpc_online);
 	pdata = &info->chg1_data;
 	mutex_lock(&swchgalg->ichg_aicr_access_mutex);
-
-	check_invalid_charger(info);
 
 	/* AICL */
 	if (!mtk_pe20_get_is_connect(info) && !mtk_pe_get_is_connect(info)
