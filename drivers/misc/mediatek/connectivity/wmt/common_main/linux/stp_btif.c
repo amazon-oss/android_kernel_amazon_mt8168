@@ -225,7 +225,7 @@ INT32 mtk_wcn_consys_stp_btif_wakeup(VOID)
 	return iRet;
 }
 
-INT32 mtk_wcn_consys_stp_btif_dpidle_ctrl(enum _ENUM_BTIF_DPIDLE_ en_flag)
+INT32 mtk_wcn_consys_stp_btif_dpidle_ctrl(UINT32 en_flag)
 {
 	INT32 iRet = 0;
 
