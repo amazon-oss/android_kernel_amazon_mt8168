@@ -726,7 +726,7 @@ static int mt_fh_hal_dfs_armpll(unsigned int coreid, unsigned int dds)
 }
 
 /* General purpose PLL hopping and SSC enable API. */
-static int mt_fh_hal_general_pll_dfs(enum FH_PLL_ID pll_id,
+static int mt_fh_hal_general_pll_dfs(unsigned int pll_id,
 				     unsigned int target_dds)
 {
 	const unsigned long reg_cfg = g_reg_cfg[pll_id];
