@@ -18,6 +18,7 @@
 #include <linux/slab.h>
 #include <linux/delay.h>
 #include <linux/kthread.h>
+#include <linux/mempool.h>
 #include <linux/uaccess.h>
 
 #include "tz_cross/trustzone.h"
@@ -181,18 +182,54 @@ int KREE_TeeServiceCallNoCheck(KREE_SESSION_HANDLE handle,
 #else /* ~CONFIG_TRUSTY */
 #define SMC_MTEE_SERVICE_CALL (0x72000008)
 #define SMC_MTEE32_SERVICE_CALL (0x32000008)
+#ifdef CONFIG_ARM64
+struct tz_service_frame {
+	u64 param[REE_SERVICE_BUFFER_SIZE / sizeof(u64)];
+	union MTEEC_PARAM mparam[4];
+};
+
+static mempool_t *tz_service_stack_pool;
+
+static int __init tz_service_stack_pool_init(void)
+{
+	tz_service_stack_pool = mempool_create_page_pool(num_possible_cpus(),
+							 THREAD_SIZE_ORDER);
+	return tz_service_stack_pool ? 0 : -ENOMEM;
+}
+early_initcall(tz_service_stack_pool_init);
+#endif
+
 static u32 tz_service_call(u32 handle, u32 op, u32 arg1, unsigned long arg2)
 {
 #ifdef CONFIG_ARM64
-	u64 param[REE_SERVICE_BUFFER_SIZE / sizeof(u64)];
+	union MTEEC_PARAM *oparam = (union MTEEC_PARAM *)arg2;
+	struct tz_service_frame *frame;
+	struct page *stack;
+	unsigned long flags;
+	u64 *param;
 
 	register u64 x0 asm("x0") = SMC_MTEE_SERVICE_CALL;
 	register u64 x1 asm("x1") = handle;
 	register u64 x2 asm("x2") = op;
 	register u64 x3 asm("x3") = arg1;
-	register u64 x4 asm("x4") = arg2;
-	register u64 x5 asm("x5") = (unsigned long)param;
+	register u64 x4 asm("x4");
+	register u64 x5 asm("x5");
+	register u64 x6 asm("x6");
 
+	stack = mempool_alloc(tz_service_stack_pool,
+			      preemptible() ? GFP_KERNEL : GFP_ATOMIC);
+	if (!stack)
+		return TZ_RESULT_ERROR_OUT_OF_MEMORY;
+
+	frame = page_address(stack) + THREAD_SIZE - sizeof(*frame);
+	memcpy(frame->mparam, oparam, sizeof(frame->mparam));
+	param = frame->param;
+
+	x4 = (unsigned long)frame->mparam;
+	x5 = (unsigned long)param;
+	x6 = (unsigned long)frame;
+
+	local_irq_save(flags);
 	asm volatile (
 		      __asmeq("%0", "x0")
 		      __asmeq("%1", "x1")
@@ -204,10 +241,16 @@ static u32 tz_service_call(u32 handle, u32 op, u32 arg1, unsigned long arg2)
 		      __asmeq("%7", "x3")
 		      __asmeq("%8", "x4")
 		      __asmeq("%9", "x5")
-		      "smc    #0\n" :
+		      __asmeq("%10", "x6")
+		      "mov    x19, sp\n"
+		      "mov    sp, x6\n"
+		      "smc    #0\n"
+		      "mov    sp, x19\n" :
 		      "=r"(x0), "=r"(x1), "=r"(x2), "=r" (x3) :
-		      "r"(x0), "r"(x1), "r"(x2), "r" (x3), "r"(x4), "r"(x5) :
-		      "memory");
+		      "r"(x0), "r"(x1), "r"(x2), "r" (x3), "r"(x4), "r"(x5),
+		      "r"(x6) :
+		      "x19", "memory");
+	local_irq_restore(flags);
 
 	while (x1 != 0 && x0 != SMC_UNK) {
 		/* Need REE service */
@@ -216,6 +259,7 @@ static u32 tz_service_call(u32 handle, u32 op, u32 arg1, unsigned long arg2)
 
 		/* Work complete. Going Back to TZ again */
 		x0 = SMC_MTEE_SERVICE_CALL;
+		local_irq_save(flags);
 		asm volatile (
 			      __asmeq("%0", "x0")
 			      __asmeq("%1", "x1")
@@ -225,11 +269,19 @@ static u32 tz_service_call(u32 handle, u32 op, u32 arg1, unsigned long arg2)
 			      __asmeq("%5", "x1")
 			      __asmeq("%6", "x2")
 			      __asmeq("%7", "x3")
-			      "smc    #0\n" :
+			      __asmeq("%8", "x6")
+			      "mov    x19, sp\n"
+			      "mov    sp, x6\n"
+			      "smc    #0\n"
+			      "mov    sp, x19\n" :
 			      "=r"(x0), "=r"(x1), "=r"(x2), "=r"(x3) :
-			      "r"(x0), "r"(x1), "r"(x2), "r"(x3) :
-			      "memory");
+			      "r"(x0), "r"(x1), "r"(x2), "r"(x3), "r"(x6) :
+			      "x19", "memory");
+		local_irq_restore(flags);
 	}
+
+	memcpy(oparam, frame->mparam, sizeof(frame->mparam));
+	mempool_free(stack, tz_service_stack_pool);
 
 	return x3;
 #else
