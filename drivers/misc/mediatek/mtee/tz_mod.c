@@ -878,8 +878,8 @@ static long tz_client_tee_service(struct file *file, unsigned long arg,
 			}
 
 			param[i].mem.size = ubuf_sz;
-			param[i].mem.buffer = kmalloc(param[i].mem.size,
-							GFP_KERNEL);
+			param[i].mem.buffer = kmalloc(ALIGN(ubuf_sz,
+						ARCH_KMALLOC_MINALIGN), GFP_KERNEL);
 			if (!param[i].mem.buffer) {
 				cret = -ENOMEM;
 				goto error;
