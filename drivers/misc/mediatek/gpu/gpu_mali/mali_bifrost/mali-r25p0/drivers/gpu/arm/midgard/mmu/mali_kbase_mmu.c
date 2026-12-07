@@ -157,6 +157,8 @@ static void kbase_mmu_free_pgd(struct kbase_device *kbdev,
 		kbase_process_page_usage_dec(mmut->kctx, 1);
 		atomic_sub(1, &mmut->kctx->used_pages);
 	}
+
+	kbase_trace_gpu_mem_usage_dec(kbdev, mmut->kctx, 1);
 }
 
 /**
@@ -2143,7 +2145,6 @@ static void mmu_teardown_level(struct kbase_device *kbdev,
 		}
 	}
 
-	kbase_trace_gpu_mem_usage_dec(kbdev, mmut->kctx, 1);
 	kbase_mmu_free_pgd(kbdev, mmut, pgd);
 }
 
