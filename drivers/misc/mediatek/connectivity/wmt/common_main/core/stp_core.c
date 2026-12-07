@@ -1624,7 +1624,7 @@ INT32 mtk_wcn_stp_btm_get_dmp(PINT8 buf, PINT32 len)
 * RETURNS
 *  0: Sccuess  Negative value: Fail
 *****************************************************************************/
-INT32 mtk_wcn_stp_psm_notify_stp(const MTKSTP_PSM_ACTION_T action)
+INT32 mtk_wcn_stp_psm_notify_stp(const UINT32 action)
 {
 	return stp_psm_notify_stp(STP_PSM_CORE(stp_core_ctx), action);
 }
