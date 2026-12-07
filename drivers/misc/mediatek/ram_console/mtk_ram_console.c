@@ -16,6 +16,7 @@
 #include <linux/console.h>
 #include <linux/delay.h>
 #include <linux/init.h>
+#include <linux/mm.h>
 #include <linux/module.h>
 #include <linux/platform_device.h>
 #include <linux/proc_fs.h>
@@ -330,7 +331,7 @@ void pstore_console_show(enum pstore_type_id type_id, struct seq_file *m,
 		if (record.type == type_id)
 			seq_write(m, record.buf, size);
 		if (record.buf != NULL) {
-			kfree(record.buf);
+			kvfree(record.buf);
 			record.buf = NULL;
 		}
 	}
