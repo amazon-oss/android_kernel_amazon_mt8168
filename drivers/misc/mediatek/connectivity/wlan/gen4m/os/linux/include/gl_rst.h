@@ -107,7 +107,7 @@ struct RESET_STRUCT {
 };
 
 /* duplicated from wmt_exp.h for better driver isolation */
-enum ENUM_WMTDRV_TYPE {
+enum _ENUM_WMTDRV_TYPE_T {
 	WMTDRV_TYPE_BT = 0,
 	WMTDRV_TYPE_FM = 1,
 	WMTDRV_TYPE_GPS = 2,
@@ -120,7 +120,7 @@ enum ENUM_WMTDRV_TYPE {
 	WMTDRV_TYPE_MAX
 };
 
-enum ENUM_WMTMSG_TYPE {
+enum _ENUM_WMTMSG_TYPE_T {
 	WMTMSG_TYPE_POWER_ON = 0,
 	WMTMSG_TYPE_POWER_OFF = 1,
 	WMTMSG_TYPE_RESET = 2,
@@ -146,9 +146,9 @@ enum _ENUM_CHIP_RESET_REASON_TYPE_T {
 	RST_REASON_MAX
 };
 
-typedef void (*PF_WMT_CB) (enum ENUM_WMTDRV_TYPE, /* Source driver type */
-			   enum ENUM_WMTDRV_TYPE, /* Destination driver type */
-			   enum ENUM_WMTMSG_TYPE, /* Message type */
+typedef void (*PF_WMT_CB) (enum _ENUM_WMTDRV_TYPE_T, /* Source driver type */
+			   enum _ENUM_WMTDRV_TYPE_T, /* Destination driver type */
+			   enum _ENUM_WMTMSG_TYPE_T, /* Message type */
 			   /* READ-ONLY buffer. Buffer is allocated and
 			    * freed by WMT_drv. Client can't touch this
 			    * buffer after this function return.
@@ -164,18 +164,18 @@ typedef void (*PF_WMT_CB) (enum ENUM_WMTDRV_TYPE, /* Source driver type */
 
 #if CFG_CHIP_RESET_SUPPORT
 
-extern int mtk_wcn_wmt_assert(enum ENUM_WMTDRV_TYPE type,
+extern int mtk_wcn_wmt_assert(enum _ENUM_WMTDRV_TYPE_T type,
 			      uint32_t reason);
-extern int mtk_wcn_wmt_msgcb_reg(enum ENUM_WMTDRV_TYPE
+extern int mtk_wcn_wmt_msgcb_reg(enum _ENUM_WMTDRV_TYPE_T
 				 eType, PF_WMT_CB pCb);
-extern int mtk_wcn_wmt_msgcb_unreg(enum ENUM_WMTDRV_TYPE
+extern int mtk_wcn_wmt_msgcb_unreg(enum _ENUM_WMTDRV_TYPE_T
 				   eType);
 extern int wifi_reset_start(void);
 extern int wifi_reset_end(enum ENUM_RESET_STATUS);
 #endif
 
 #if CFG_ENABLE_KEYWORD_EXCEPTION_MECHANISM
-extern int mtk_wcn_wmt_assert_keyword(enum ENUM_WMTDRV_TYPE type,
+extern int mtk_wcn_wmt_assert_keyword(enum _ENUM_WMTDRV_TYPE_T type,
 	unsigned char *keyword);
 #endif
 
@@ -216,9 +216,9 @@ extern enum _ENUM_CHIP_RESET_REASON_TYPE_T eResetReason;
  */
 #if CFG_WMT_RESET_API_SUPPORT
 extern int mtk_wcn_set_connsys_power_off_flag(int value);
-extern int mtk_wcn_wmt_assert_timeout(enum ENUM_WMTDRV_TYPE
+extern int mtk_wcn_wmt_assert_timeout(enum _ENUM_WMTDRV_TYPE_T
 				      type, uint32_t reason, int timeout);
-extern int mtk_wcn_wmt_do_reset(enum ENUM_WMTDRV_TYPE type);
+extern int mtk_wcn_wmt_do_reset(enum _ENUM_WMTDRV_TYPE_T type);
 #endif
 
 /* WMT Core Dump Support */

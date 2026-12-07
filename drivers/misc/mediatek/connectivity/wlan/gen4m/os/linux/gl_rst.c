@@ -107,10 +107,10 @@ static void mtk_wifi_trigger_reset(struct work_struct *work);
  *                   F U N C T I O N   D E C L A R A T I O N S
  *******************************************************************************
  */
-static void *glResetCallback(enum ENUM_WMTDRV_TYPE eSrcType,
-			     enum ENUM_WMTDRV_TYPE eDstType,
-			     enum ENUM_WMTMSG_TYPE eMsgType, void *prMsgBody,
-			     unsigned int u4MsgLength);
+static void glResetCallback(enum _ENUM_WMTDRV_TYPE_T eSrcType,
+			    enum _ENUM_WMTDRV_TYPE_T eDstType,
+			    enum _ENUM_WMTMSG_TYPE_T eMsgType, void *prMsgBody,
+			    unsigned int u4MsgLength);
 
 /*******************************************************************************
  *                              F U N C T I O N S
@@ -143,8 +143,7 @@ u_int8_t glIsWmtCodeDump(void)
 void glResetInit(void)
 {
 	/* 1. Register reset callback */
-	mtk_wcn_wmt_msgcb_reg(WMTDRV_TYPE_WIFI,
-			      (PF_WMT_CB) glResetCallback);
+	mtk_wcn_wmt_msgcb_reg(WMTDRV_TYPE_WIFI, glResetCallback);
 
 	/* 2. Initialize reset work */
 	INIT_WORK(&(wifi_rst.rst_work), mtk_wifi_reset);
@@ -182,10 +181,10 @@ void glResetUninit(void)
  * @retval
  */
 /*----------------------------------------------------------------------------*/
-static void *glResetCallback(enum ENUM_WMTDRV_TYPE eSrcType,
-			     enum ENUM_WMTDRV_TYPE eDstType,
-			     enum ENUM_WMTMSG_TYPE eMsgType, void *prMsgBody,
-			     unsigned int u4MsgLength)
+static void glResetCallback(enum _ENUM_WMTDRV_TYPE_T eSrcType,
+			    enum _ENUM_WMTDRV_TYPE_T eDstType,
+			    enum _ENUM_WMTMSG_TYPE_T eMsgType, void *prMsgBody,
+			    unsigned int u4MsgLength)
 {
 	switch (eMsgType) {
 	case WMTMSG_TYPE_RESET:
@@ -225,8 +224,6 @@ static void *glResetCallback(enum ENUM_WMTDRV_TYPE eSrcType,
 	default:
 		break;
 	}
-
-	return NULL;
 }
 
 /*----------------------------------------------------------------------------*/
