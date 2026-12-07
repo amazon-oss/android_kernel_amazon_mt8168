@@ -93,6 +93,16 @@ static void mt_cache_flush_by_sf(void)
  * Must not call this function with disabled interrupts or from a
  * hardware interrupt handler or from a bottom half handler.
  */
+static void cmo_flush_L1(void *info)
+{
+	inner_dcache_flush_L1();
+}
+
+static void cmo_flush_L2(void *info)
+{
+	inner_dcache_flush_L2();
+}
+
 void smp_inner_dcache_flush_all(void)
 {
 #if defined(CONFIG_MTK_FIQ_CACHE)
@@ -126,9 +136,8 @@ void smp_inner_dcache_flush_all(void)
 		}
 	}
 
-	on_each_cpu((smp_call_func_t)inner_dcache_flush_L1, NULL, true);
-	smp_call_function_many(&mask, (smp_call_func_t)inner_dcache_flush_L2,
-				NULL, true);
+	on_each_cpu(cmo_flush_L1, NULL, true);
+	smp_call_function_many(&mask, cmo_flush_L2, NULL, true);
 	/*
 	 * smp_call_function_many only run on "other Cpus".
 	 * Flush L2 here if this is one of the first cores
