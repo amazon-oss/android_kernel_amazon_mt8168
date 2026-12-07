@@ -602,14 +602,17 @@ EXPORT_SYMBOL(mtk_get_vsync_offset_debug_status);
 /*
 *	Get policy given targfet GPU freq in KHz
 */
-unsigned int (*mtk_get_gpu_dvfs_cal_freq_fp)(void) = NULL;
+void (*mtk_get_gpu_dvfs_cal_freq_fp)(unsigned long *pulGpu_tar_freq,
+	int *pmode) = NULL;
 EXPORT_SYMBOL(mtk_get_gpu_dvfs_cal_freq_fp);
 
 bool mtk_get_gpu_dvfs_cal_freq(unsigned long *pulGpu_tar_freq)
 {
-	if (mtk_get_vsync_offset_debug_status_fp != NULL) {
+	int mode;
+
+	if (mtk_get_gpu_dvfs_cal_freq_fp != NULL) {
 		if (pulGpu_tar_freq) {
-			*pulGpu_tar_freq = mtk_get_gpu_dvfs_cal_freq_fp();
+			mtk_get_gpu_dvfs_cal_freq_fp(pulGpu_tar_freq, &mode);
 			return true;
 		}
 	}
