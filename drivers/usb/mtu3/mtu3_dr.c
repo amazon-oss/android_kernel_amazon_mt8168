@@ -261,6 +261,7 @@ static void ssusb_set_mailbox(struct otg_switch_mtk *otg_sx,
 		pm_relax(ssusb->dev);
 		spin_lock_irqsave(&mtu->lock, flags);
 		mtu3_gadget_disconnect(mtu);
+		mtu->g.speed = USB_SPEED_UNKNOWN;
 		spin_unlock_irqrestore(&mtu->lock, flags);
 		mtu3_drp_to_none(mtu);
 		if (!ssusb->keep_ao) {
