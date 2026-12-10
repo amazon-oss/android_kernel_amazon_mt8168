@@ -24,6 +24,7 @@
 #include <linux/extcon.h>
 #include <linux/interrupt.h>
 #include <linux/list.h>
+#include <linux/mutex.h>
 #include <linux/phy/phy.h>
 #include <linux/regulator/consumer.h>
 #include <linux/usb.h>
@@ -201,6 +202,11 @@ struct mtu3_gpd_ring {
 * @manual_drd_enabled: it's true when supports dual-role device by debugfs
 *		to switch host/device modes depending on user input.
 */
+enum mtu3_cable_mode {
+	CABLE_MODE_CHRG_ONLY = 0,
+	CABLE_MODE_NORMAL,
+};
+
 struct otg_switch_mtk {
 	struct regulator *vbus;
 	struct extcon_dev *edev;
@@ -209,6 +215,8 @@ struct otg_switch_mtk {
 	struct delayed_work extcon_reg_dwork;
 	bool is_u3_drd;
 	bool use_typec;
+	enum mtu3_cable_mode cmode;
+	struct mutex cmode_lock;
 
 	/* dual-role switch by debugfs */
 	struct pinctrl *id_pinctrl;

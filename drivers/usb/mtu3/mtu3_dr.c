@@ -324,10 +324,16 @@ static int ssusb_vbus_notifier(struct notifier_block *nb,
 	struct otg_switch_mtk *otg_sx =
 		container_of(nb, struct otg_switch_mtk, vbus_nb);
 
+	mutex_lock(&otg_sx->cmode_lock);
+	if (otg_sx->cmode == CABLE_MODE_CHRG_ONLY)
+		goto out;
+
 	if (event)
 		ssusb_set_mailbox(otg_sx, MTU3_VBUS_VALID);
 	else
 		ssusb_set_mailbox(otg_sx, MTU3_VBUS_OFF);
+out:
+	mutex_unlock(&otg_sx->cmode_lock);
 
 	return NOTIFY_DONE;
 }
@@ -371,6 +377,44 @@ static int ssusb_extcon_register(struct otg_switch_mtk *otg_sx)
 
 	return 0;
 }
+
+static ssize_t cmode_show(struct device *dev,
+	struct device_attribute *attr, char *buf)
+{
+	struct ssusb_mtk *ssusb = dev_get_drvdata(dev);
+
+	return sprintf(buf, "%d\n", ssusb->otg_switch.cmode);
+}
+
+static ssize_t cmode_store(struct device *dev,
+	struct device_attribute *attr, const char *buf, size_t count)
+{
+	struct ssusb_mtk *ssusb = dev_get_drvdata(dev);
+	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
+	unsigned int cmode;
+	int ret;
+
+	ret = kstrtouint(buf, 10, &cmode);
+	if (ret)
+		return ret;
+
+	if (cmode > CABLE_MODE_NORMAL)
+		return -EINVAL;
+
+	mutex_lock(&otg_sx->cmode_lock);
+	if (otg_sx->cmode != cmode) {
+		dev_info(dev, "cable mode %d -> %u\n", otg_sx->cmode, cmode);
+		otg_sx->cmode = cmode;
+		if (!ssusb->is_host &&
+		    extcon_get_state(otg_sx->edev, EXTCON_USB) > 0)
+			ssusb_set_mailbox(otg_sx, cmode == CABLE_MODE_NORMAL ?
+					  MTU3_VBUS_VALID : MTU3_VBUS_OFF);
+	}
+	mutex_unlock(&otg_sx->cmode_lock);
+
+	return count;
+}
+static DEVICE_ATTR_RW(cmode);
 
 static void extcon_register_dwork(struct work_struct *work)
 {
@@ -629,6 +673,14 @@ static int mtu3_drp_init(struct mtu3 *mtu3)
 int ssusb_otg_switch_init(struct ssusb_mtk *ssusb)
 {
 	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
+	int ret;
+
+	otg_sx->cmode = CABLE_MODE_NORMAL;
+	mutex_init(&otg_sx->cmode_lock);
+
+	ret = device_create_file(ssusb->dev, &dev_attr_cmode);
+	if (ret)
+		dev_err(ssusb->dev, "failed to create cmode attribute\n");
 
 	INIT_DELAYED_WORK(&otg_sx->extcon_reg_dwork, extcon_register_dwork);
 
@@ -653,6 +705,7 @@ void ssusb_otg_switch_exit(struct ssusb_mtk *ssusb)
 	struct otg_switch_mtk *otg_sx = &ssusb->otg_switch;
 
 	cancel_delayed_work(&otg_sx->extcon_reg_dwork);
+	device_remove_file(ssusb->dev, &dev_attr_cmode);
 
 	if (otg_sx->manual_drd_enabled)
 		ssusb_debugfs_exit(ssusb);
